@@ -1,44 +1,81 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Download } from 'lucide-react';
 
+const orbitTransition = {
+  repeat: Infinity,
+  duration: 24,
+  ease: "linear",
+};
+
+const capabilities = [
+  { label: "RAG", color: "text-blue-400" },
+  { label: "Agents", color: "text-purple-400" },
+  { label: "Tools", color: "text-green-400" },
+  { label: "MLOps", color: "text-blue-400" },
+  { label: "LLMOps", color: "text-purple-400" },
+  { label: "Agentic AI", color: "text-green-400" },
+];
+
 const Hero = () => {
+  const [activeIndex, setActiveIndex] = React.useState(0);
+
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % capabilities.length);
+    }, 3000); // change every 3 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
-      {/* Background Elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[100px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-500/10 rounded-full blur-[100px]" />
+    <section
+      id="home"
+      className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20"
+    >
+      {/* Background */}
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="flex flex-col md:flex-row items-center justify-between gap-12">
-          
-          <motion.div 
-            initial={{ opacity: 0, x: -50 }}
+
+          {/* LEFT CONTENT */}
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
             className="flex-1 text-center md:text-left"
           >
-            <h2 className="text-accent font-medium mb-4 tracking-wide uppercase text-sm">AI Engineer specializing in Agentic AI & LLM Systems</h2>
+            <h2 className="text-accent font-medium mb-4 tracking-wide uppercase text-sm">
+              AI Engineer • Agentic AI & RAG Systems
+            </h2>
+
             <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-              Building Intelligent <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">Autonomous Systems</span>
+              Building <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">
+                Production-Grade AI Systems
+              </span>
             </h1>
+
             <p className="text-muted text-lg md:text-xl mb-8 max-w-2xl mx-auto md:mx-0 leading-relaxed">
-              I bridge the gap between research and production. Specializing in building secure, scalable <strong>Agentic RAG systems</strong> and <strong>Multi-Agent Workflows</strong> that drive real business value, not just hype.
+              I bridge the gap between research and production. Specializing in building secure,
+              scalable <strong>Agentic RAG systems</strong> and <strong>Multi-Agent Workflows</strong>.
             </p>
-            
+
             <div className="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
-              <a 
+              <a
                 href="#projects"
-                className="group px-8 py-3 bg-accent text-primary font-semibold rounded-full flex items-center gap-2 hover:bg-accent/90 transition-all shadow-[0_0_20px_rgba(56,189,248,0.3)] hover:shadow-[0_0_30px_rgba(56,189,248,0.5)]"
+                className="group px-8 py-3 bg-accent text-primary font-semibold rounded-full flex items-center gap-2 hover:bg-accent/90 transition-all"
               >
                 View Work
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </a>
-              <a 
-                href="/resume.pdf" 
+
+              <a
+                href="/resume.pdf"
                 className="px-8 py-3 border border-gray-700 text-white font-semibold rounded-full flex items-center gap-2 hover:bg-white/5 transition-all"
               >
                 Download CV
@@ -47,40 +84,61 @@ const Hero = () => {
             </div>
           </motion.div>
 
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex-1 relative"
-          >
-            <div className="relative w-72 h-72 md:w-96 md:h-96 mx-auto">
-              {/* Abstract representation of AI/Brain */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-accent to-purple-600 rounded-full opacity-20 animate-pulse blur-2xl"></div>
-              <div className="absolute inset-4 bg-secondary rounded-2xl border border-gray-700 flex items-center justify-center overflow-hidden shadow-2xl rotate-3 hover:rotate-0 transition-all duration-500">
-                 {/* Placeholder for profile image or 3D element */}
-                 <div className="text-6xl">🤖</div>
-              </div>
-              
-              {/* Floating Cards */}
-              <motion.div 
-                animate={{ y: [0, -10, 0] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-                className="absolute -top-4 -right-4 bg-secondary/80 backdrop-blur-md p-4 rounded-xl border border-gray-700 shadow-xl"
+          {/* RIGHT SYSTEM VISUAL */}
+          <div className="flex-1 relative flex items-center justify-center">
+            <div className="relative w-80 h-80 md:w-96 md:h-96">
+
+              {/* OUTER ORBIT */}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={orbitTransition}
+                className="absolute inset-0 rounded-full border border-gray-700/40"
+              />
+
+              {/* INNER ORBIT */}
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ ...orbitTransition, duration: 32 }}
+                className="absolute inset-8 rounded-full border border-gray-700/30"
+              />
+
+              {/* CENTRAL AI CORE */}
+              <motion.div
+                animate={{ scale: [1, 1.03, 1] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute inset-24 bg-secondary border border-gray-700 rounded-2xl flex items-center justify-center shadow-2xl"
               >
-                <span className="text-accent font-bold">6+ Years</span>
-                <p className="text-xs text-muted">Experience</p>
+                <span className="text-6xl">🤖</span>
               </motion.div>
 
-              <motion.div 
-                animate={{ y: [0, 10, 0] }}
-                transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }}
-                className="absolute -bottom-4 -left-4 bg-secondary/80 backdrop-blur-md p-4 rounded-xl border border-gray-700 shadow-xl"
-              >
-                <span className="text-green-400 font-bold">GenAI</span>
-                <p className="text-xs text-muted">Specialist</p>
-              </motion.div>
+              {/* SEQUENTIAL CAPABILITY BADGE */}
+              <div className="absolute top-1/2 left-full ml-4 -translate-y-1/2">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={capabilities[activeIndex].label}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.5 }}
+                    className={`bg-secondary/80 backdrop-blur px-4 py-2 text-sm rounded-full border border-gray-700 shadow-md ${capabilities[activeIndex].color}`}
+                  >
+                    {capabilities[activeIndex].label}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* STATUS METADATA */}
+              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 flex gap-3">
+                <span className="px-3 py-1 text-xs rounded-full bg-secondary border border-gray-700 text-accent">
+                  6+ Years Experience
+                </span>
+                <span className="px-3 py-1 text-xs rounded-full bg-secondary border border-gray-700 text-green-400">
+                  GenAI Specialist
+                </span>
+              </div>
+
             </div>
-          </motion.div>
+          </div>
 
         </div>
       </div>

@@ -9,48 +9,52 @@ const Projects = () => {
   const [selectedImage, setSelectedImage] = useState(null);
 
   const projects = [
-    {
-      title: "E-commerce Product Assistant",
-      role: "Lead AI Engineer",
-      problem: "Customers struggled to find relevant products using keyword search, leading to high bounce rates.",
-      solution: "Architected a multi-agent system using LangGraph & FastAPI. Implemented hybrid search (keyword + vector) with Astra DB to understand user intent.",
-      impact: "Reduced 'zero-result' queries by 40% and increased search-to-cart conversion by 25%.",
-      tech: ["FastAPI", "LangGraph", "AWS EKS", "Docker", "Redis", "Astra DB"],
-      link: "https://youtu.be/twwJIcAAuJU",
-      github: "#",
-      image: ecommerceArch
-    },
-    {
-      title: "Document Portal",
-      role: "Full Stack Developer",
-      problem: "Legacy system couldn't handle high-volume document retrieval, causing 10s+ load times.",
-      solution: "Rebuilt the core engine using Microservices. Decoupled indexing (Elasticsearch) from storage (PostgreSQL) and implemented async processing via RabbitMQ.",
-      impact: "Cut document retrieval time to <200ms and scaled to support 50k+ concurrent users.",
-      tech: ["React", "Node.js", "PostgreSQL", "Elasticsearch", "RabbitMQ", "Docker", "AWS"],
-      link: "#",
-      github: "#",
-      image: docPortalArch
-    },
-    {
-      title: "Complaint Management Agent",
-      role: "AI Engineer",
-      problem: "Support team was overwhelmed by repetitive queries, with 24h+ response times.",
-      solution: "Developed a Domain-Specific Agentic RAG chatbot. Built a text-to-SQL agent for instant analytics on complaint trends.",
-      impact: "Automated 60% of L1 support queries and reduced average resolution time by 50%.",
-      tech: ["LangChain", "LangGraph", "Ollama", "Qdrant", "FastAPI"],
-      link: "#",
-      github: "#"
-    },
-    {
-      title: "HR Policies Chatbot",
-      role: "AI Engineer",
-      problem: "Employees found it difficult to navigate 100+ pages of HR policy documents.",
-      solution: "Built a retrieval-augmented generation (RAG) system with multi-agent capabilities for leave submission and policy Q&A.",
-      impact: "Reduced HR helpdesk ticket volume by 50% in the first month.",
-      tech: ["LangChain", "LangGraph", "OpenAI", "Pinecone", "FastAPI"],
-      link: "#",
-      github: "#"
-    }
+{
+  title: "E-commerce Product Intelligence Assistant",
+  role: "AI Engineer (Advanced Side Project)",
+  problem: "Users often struggle to find accurate product information such as pricing, specifications, and reviews using traditional keyword-based search, especially when queries are ambiguous or conversational.",
+  solution: "Designed and built an agentic AI assistant capable of answering natural-language product queries using Retrieval-Augmented Generation (RAG). Implemented a LangGraph-based agent system that dynamically routes queries between internal product knowledge (vector search via AstraDB) and external web search tools when information is missing or outdated.",
+  impact: "Enabled accurate responses for a wide range of product-related queries across a catalog of several thousand products, reducing zero-result searches by approximately 40%. Around 20% of queries were successfully resolved via intelligent web-search fallback, improving answer completeness and reliability.",
+  tech: ["LangGraph", "LangChain", "AstraDB", "RAG", "FastAPI", "Docker", "Web Search APIs"],
+  link: "https://youtu.be/twwJIcAAuJU",
+  github: "#",
+  image: ecommerceArch
+}
+,
+{
+  title: "Enterprise Document Intelligence Portal",
+  role: "AI Engineer (Enterprise GenAI System)",
+  problem: "Enterprise teams struggled to quickly locate specific information across thousands of internal documents, policies, and reports, resulting in manual searches and dependency on subject-matter experts.",
+  solution: "Designed and built an AI-powered document intelligence portal using Retrieval-Augmented Generation (RAG). Implemented LangGraph-based agent workflows to orchestrate semantic retrieval, contextual reasoning, and response generation. Integrated AstraDB to index and query over 5,000+ enterprise documents and LangChain for prompt management and tool execution.",
+  impact: "Reduced document search and information retrieval time by approximately 65%, with average query response times under 4 seconds. Enabled natural-language access to enterprise knowledge across multiple teams, significantly improving productivity and knowledge accessibility.",
+  tech: ["LangGraph", "LangChain", "AstraDB", "RAG", "FastAPI", "Docker"],
+  link: "#",
+  github: "#",
+  image: docPortalArch
+},
+
+
+{
+  title: "Complaint Management Intelligence Agent",
+  role: "AI Engineer (Enterprise AI Automation)",
+  problem: "Customer support teams faced a high volume of repetitive complaints, making it difficult to quickly identify trends and respond efficiently using manual workflows.",
+  solution: "Built a domain-specific agentic AI system using LangGraph and LangChain to handle complaint classification, contextual retrieval, and analytics queries. Implemented a Retrieval-Augmented Generation (RAG) pipeline over historical complaint data and designed a text-to-SQL agent to enable natural-language querying of complaint trends.",
+  impact: "Automated a significant portion of repetitive complaint analysis workflows and reduced manual effort for trend identification. Enabled faster insights into recurring issues, helping support teams respond more efficiently.",
+  tech: ["LangGraph", "LangChain", "Ollama", "Qdrant", "FastAPI"],
+  link: "#",
+  github: "#"
+},
+{
+  title: "HR Policy Knowledge Assistant",
+  role: "AI Engineer (Enterprise Internal Tool)",
+  problem: "Employees found it difficult to navigate and interpret extensive HR policy documents, resulting in frequent repetitive queries to HR teams.",
+  solution: "Designed and implemented a Retrieval-Augmented Generation (RAG) based HR knowledge assistant using LangGraph and LangChain. The system enabled employees to ask natural-language questions about HR policies and guided them through common workflows such as leave-related queries using agent-based orchestration.",
+  impact: "Improved accessibility of HR policy information and reduced dependency on manual HR responses for common questions, enabling HR teams to focus on more complex requests.",
+  tech: ["LangGraph", "LangChain", "OpenAI", "Pinecone", "FastAPI"],
+  link: "#",
+  github: "#"
+}
+
   ];
 
   return (

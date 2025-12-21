@@ -6,28 +6,28 @@ const About = () => {
   const cards = [
     {
       icon: <Cpu className="w-8 h-8 text-accent" />,
-      title: "LLM & GenAI",
-      desc: "RAG, Agents, LangChain, LangGraph, CrewAI, AutoGen"
+      title: "Agentic AI & LLM Systems",
+      desc: "Designing agentic workflows, retrieval-augmented generation (RAG) pipelines, and multi-step reasoning systems for real-world use cases."
     },
     {
       icon: <Brain className="w-8 h-8 text-pink-500" />,
       title: "Machine Learning",
-      desc: "Deep Learning, NLP, CNNs, TensorFlow, PyTorch, Scikit-learn"
+      desc: "Building and deploying machine learning and deep learning solutions, with a focus on NLP pipelines and model inference."
     },
     {
       icon: <Code className="w-8 h-8 text-purple-400" />,
-      title: "Development",
-      desc: "Python, FastAPI, Flask, React, Next.js, REST APIs"
+      title: "Backend Engineering",
+      desc: "Developing scalable, API-driven services that integrate AI systems into production applications."
     },
     {
       icon: <Database className="w-8 h-8 text-green-400" />,
-      title: "Data & Vector DBs",
-      desc: "Postgres, MongoDB, MySQL, Pinecone, Qdrant, FAISS"
+      title: "Data & Information Retrieval",
+      desc: "Structuring and retrieving data using relational databases and vector-based semantic search."
     },
     {
       icon: <Cloud className="w-8 h-8 text-orange-400" />,
-      title: "DevOps & Cloud",
-      desc: "AWS, Docker, Git, Linux, Airflow, CI/CD"
+      title: "Cloud & Deployment",
+      desc: "Deploying containerized AI systems with a focus on reliability, security, and operational efficiency."
     }
   ];
 
@@ -44,9 +44,10 @@ const About = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4">About Me</h2>
           <div className="w-20 h-1 bg-accent mx-auto rounded-full"></div>
           <p className="mt-6 text-muted max-w-3xl mx-auto leading-relaxed">
-            I am a product-focused AI Engineer with over 6 years of experience in full-stack development and 2+ years dedicated to Generative AI. 
-            My expertise lies in architecting <strong>production-grade LLM applications</strong> that solve complex enterprise problems. 
-            From optimizing RAG pipelines for higher accuracy to deploying autonomous agents that handle multi-step workflows, I focus on building systems that are reliable, scalable, and cost-effective.
+            I am a product-focused AI Engineer with over 6 years of experience in software development and more than 2 years dedicated to building Generative AI systems. 
+            My work centers on designing <strong>production-grade AI applications</strong> that bridge the gap between research and real-world deployment.
+            <br /><br />
+            I specialize in building reliable, scalable agentic systems that help teams access information, automate workflows, and make better decisions — with a strong emphasis on system design, maintainability, and measurable impact.
           </p>
         </motion.div>
 
@@ -64,7 +65,7 @@ const About = () => {
                 {card.icon}
               </div>
               <h3 className="text-xl font-semibold mb-2">{card.title}</h3>
-              <p className="text-muted text-sm">{card.desc}</p>
+              <p className="text-muted text-sm leading-relaxed">{card.desc}</p>
             </motion.div>
           ))}
         </div>

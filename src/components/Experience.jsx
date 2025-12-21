@@ -10,7 +10,7 @@ const Experience = () => {
       period: "05/2024 – Present",
       location: "Surat, India",
       description: [
-        "Led enterprise-wide GenAI initiatives, developing two production LLM-powered chatbots supporting knowledge retrieval and automated customer-facing workflows.",
+        "Led enterprise-wide GenAI initiatives from architecture to production, developing two production LLM-powered chatbots supporting knowledge retrieval and automated customer-facing workflows.",
         "Built secure on-prem LLM infrastructure using Ollama, delivering sub-3-second response latency while meeting stringent data sovereignty requirements.",
         "Achieved 50% reduction in operational costs by automating manual processes through AI agents.",
         "Optimized LLM performance through systematic prompt engineering, improving response relevance by 35%.",

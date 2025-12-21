@@ -1,28 +1,33 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Code, Database, Cloud, Cpu } from 'lucide-react';
+import { Code, Database, Cloud, Cpu, Brain } from 'lucide-react';
 
 const About = () => {
   const cards = [
     {
       icon: <Cpu className="w-8 h-8 text-accent" />,
       title: "LLM & GenAI",
-      desc: "RAG, Agents, Prompt Engineering, LangChain, CrewAI"
+      desc: "RAG, Agents, LangChain, LangGraph, CrewAI, AutoGen"
+    },
+    {
+      icon: <Brain className="w-8 h-8 text-pink-500" />,
+      title: "Machine Learning",
+      desc: "Deep Learning, NLP, CNNs, TensorFlow, PyTorch, Scikit-learn"
     },
     {
       icon: <Code className="w-8 h-8 text-purple-400" />,
       title: "Development",
-      desc: "Python, FastAPI, Flask, React, Next.js"
+      desc: "Python, FastAPI, Flask, React, Next.js, REST APIs"
     },
     {
       icon: <Database className="w-8 h-8 text-green-400" />,
       title: "Data & Vector DBs",
-      desc: "Postgres, MongoDB, Pinecone, Qdrant, FAISS"
+      desc: "Postgres, MongoDB, MySQL, Pinecone, Qdrant, FAISS"
     },
     {
       icon: <Cloud className="w-8 h-8 text-orange-400" />,
       title: "DevOps & Cloud",
-      desc: "Docker, AWS, Git, Linux, Airflow"
+      desc: "AWS, Docker, Git, Linux, Airflow, CI/CD"
     }
   ];
 
@@ -39,13 +44,13 @@ const About = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4">About Me</h2>
           <div className="w-20 h-1 bg-accent mx-auto rounded-full"></div>
           <p className="mt-6 text-muted max-w-3xl mx-auto leading-relaxed">
-            I am an AI Engineer with over 6 years of experience in designing and deploying scalable GenAI systems. 
-            My expertise lies in building production-grade LLM applications, including RAG chatbots and multi-agent workflows. 
-            I have a proven track record of optimizing LLM performance and reducing operational costs through automation.
+            I am a product-focused AI Engineer with over 6 years of experience in full-stack development and 2+ years dedicated to Generative AI. 
+            My expertise lies in architecting <strong>production-grade LLM applications</strong> that solve complex enterprise problems. 
+            From optimizing RAG pipelines for higher accuracy to deploying autonomous agents that handle multi-step workflows, I focus on building systems that are reliable, scalable, and cost-effective.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {cards.map((card, index) => (
             <motion.div
               key={index}

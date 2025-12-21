@@ -13,10 +13,11 @@ const Contact = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Get In Touch</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Build the Future?</h2>
           <div className="w-20 h-1 bg-accent mx-auto rounded-full"></div>
           <p className="mt-6 text-muted max-w-2xl mx-auto">
-            I'm currently open to new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!
+            I'm currently open to new opportunities for AI Engineer or Founding Engineer roles. 
+            If you're looking for someone who can take AI from concept to production, let's connect.
           </p>
         </motion.div>
 

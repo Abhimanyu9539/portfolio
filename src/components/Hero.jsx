@@ -20,14 +20,13 @@ const Hero = () => {
             transition={{ duration: 0.8 }}
             className="flex-1 text-center md:text-left"
           >
-            <h2 className="text-accent font-medium mb-4 tracking-wide uppercase text-sm">AI Engineer & LLM Specialist</h2>
+            <h2 className="text-accent font-medium mb-4 tracking-wide uppercase text-sm">AI Engineer specializing in Agentic AI & LLM Systems</h2>
             <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-              Hi, I'm <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">Abhimanyu Dasarwar</span>
+              Building Intelligent <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">Autonomous Systems</span>
             </h1>
             <p className="text-muted text-lg md:text-xl mb-8 max-w-2xl mx-auto md:mx-0 leading-relaxed">
-              Designing, deploying, and optimizing scalable GenAI systems for enterprise use. 
-              Specializing in RAG chatbots, multi-agent workflows, and secure on-prem deployments.
+              I bridge the gap between research and production. Specializing in building secure, scalable <strong>Agentic RAG systems</strong> and <strong>Multi-Agent Workflows</strong> that drive real business value, not just hype.
             </p>
             
             <div className="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">

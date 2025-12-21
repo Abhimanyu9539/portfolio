@@ -3,10 +3,28 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Github, Layers, X } from 'lucide-react';
 import docPortalArch from '../assets/Document Portal - System Architecture.png';
 
+import ecommerceArch from '../assets/Ecommerce Product Assistant - Architecture.png';
+
 const Projects = () => {
   const [selectedImage, setSelectedImage] = useState(null);
 
   const projects = [
+    {
+      title: "E-commerce Product Assistant",
+      tech: ["FastAPI", "LangGraph", "AWS", "Docker", "Kubernetes", "Redis", "Astra DB"],
+      description: "A comprehensive e-commerce assistant featuring a microservices architecture. Integrates LangGraph for agentic workflows, vector search for product retrieval, and is deployed on AWS EKS.",
+      link: "https://youtu.be/twwJIcAAuJU",
+      github: "#",
+      image: ecommerceArch
+    },
+    {
+      title: "Document Portal",
+      tech: ["React", "Node.js", "PostgreSQL", "Redis", "Elasticsearch", "RabbitMQ", "Nginx", "Docker", "AWS"],
+      description: "A scalable document management system designed for high-volume storage and retrieval. Features a microservices architecture with dedicated services for authentication, document processing, and search indexing.",
+      link: "#",
+      github: "#",
+      image: docPortalArch
+    },
     {
       title: "Complaint Management System Agentic Chatbot",
       tech: ["LangChain", "LangGraph", "Ollama", "Qdrant", "FastAPI"],
@@ -20,14 +38,6 @@ const Projects = () => {
       description: "Built an enterprise HR Policy chatbot reducing helpdesk volume by 50%. Implemented multi-agent capabilities for leave submission and approvals. Designed retrieval pipelines using OpenAI embeddings and Pinecone.",
       link: "#",
       github: "#"
-    },
-    {
-      title: "Document Portal",
-      tech: ["React", "Node.js", "PostgreSQL", "Redis", "Elasticsearch", "RabbitMQ", "Nginx", "Docker", "AWS"],
-      description: "A scalable document management system designed for high-volume storage and retrieval. Features a microservices architecture with dedicated services for authentication, document processing, and search indexing.",
-      link: "#",
-      github: "#",
-      image: docPortalArch
     }
   ];
 

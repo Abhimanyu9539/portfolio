@@ -46,10 +46,10 @@ const Navbar = () => {
               </a>
             ))}
             <div className="flex items-center space-x-4 ml-4 border-l border-gray-700 pl-4">
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-muted hover:text-white transition-colors">
+              <a href="https://github.com/Abhimanyu9539" target="_blank" rel="noopener noreferrer" className="text-muted hover:text-white transition-colors">
                 <Github size={20} />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-muted hover:text-white transition-colors">
+              <a href="https://www.linkedin.com/in/abhimanyu-dasarwar/" target="_blank" rel="noopener noreferrer" className="text-muted hover:text-white transition-colors">
                 <Linkedin size={20} />
               </a>
               <a href="mailto:jobsforabhi1@gmail.com" className="text-muted hover:text-white transition-colors">

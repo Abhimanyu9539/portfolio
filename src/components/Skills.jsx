@@ -23,10 +23,10 @@ const Skills = () => {
       "Hallucination Mitigation"
     ],
     "Observability & Evaluation": [
-      "LangSmith",
+      "LangSmith, Opik",
       "MLflow",
-      "Prompt & Model Evaluation",
-      "Latency & Cost Monitoring"
+      "DeepEval",
+      "RAGAS"
     ],
     "Backend & AI Infrastructure": [
       "FastAPI & REST APIs",

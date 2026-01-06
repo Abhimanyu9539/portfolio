@@ -62,10 +62,10 @@ const Contact = () => {
             </div>
 
             <div className="mt-8 pt-8 border-t border-gray-800 flex justify-center gap-6">
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="p-3 bg-secondary rounded-full text-muted hover:text-white hover:bg-accent transition-all">
+              <a href="https://www.linkedin.com/in/abhimanyu-dasarwar/" target="_blank" rel="noopener noreferrer" className="p-3 bg-secondary rounded-full text-muted hover:text-white hover:bg-accent transition-all">
                 <Linkedin size={24} />
               </a>
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="p-3 bg-secondary rounded-full text-muted hover:text-white hover:bg-accent transition-all">
+              <a href="https://github.com/Abhimanyu9539" target="_blank" rel="noopener noreferrer" className="p-3 bg-secondary rounded-full text-muted hover:text-white hover:bg-accent transition-all">
                 <Github size={24} />
               </a>
             </div>

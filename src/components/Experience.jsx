@@ -21,7 +21,7 @@ const Experience = () => {
     {
       role: "ML Engineer",
       company: "Primal Infosys",
-      period: "01/2022 – 05/2024",
+      period: "05/2023 – 05/2024",
       location: "Pune, India",
       description: [
         "Designed and implemented ML/DL models for recommendation systems serving 10,000+ users.",

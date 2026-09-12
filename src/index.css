@@ -1,26 +1,319 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+  --color-ink: #0c1531;
+  --color-deep: #16203f;
+  --color-slate: #3b4a6b;
+  --color-mist: #e7ecf6;
+  --color-haze: #9aa6c2;
+  --color-signal: #ffb454;
+  --color-link: #5bc0eb;
 
-body {
-  @apply bg-primary text-text font-sans antialiased;
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  --text-display: clamp(2.5rem, 5.2vw, 4.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.028em;
+
+  --text-section: clamp(2.25rem, 4.2vw, 3.5rem);
+  --text-section--line-height: 1.04;
+  --text-section--letter-spacing: -0.025em;
+
+  --text-figure: clamp(3rem, 5.5vw, 5rem);
+  --text-figure--line-height: 0.95;
+  --text-figure--letter-spacing: -0.035em;
+
+  --text-title: clamp(1.75rem, 3.2vw, 2.5rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.02em;
+
+  --text-lede: clamp(1.0625rem, 1.5vw, 1.375rem);
+  --text-lede--line-height: 1.5;
+
+  --radius-panel: 12px;
+  --radius-glass: 16px;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Native smooth scroll only when Lenis is not driving. Running both makes
+     every programmatic scroll fight itself. Lenis stamps `lenis` on <html>. */
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-mist);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* The fixed header must not cover the heading an anchor lands on. */
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  ::selection {
+    background-color: var(--color-signal);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-deep);
+    border-radius: 999px;
+    border: 2px solid var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-slate);
+  }
 }
 
-::-webkit-scrollbar-track {
-  @apply bg-primary;
-}
+@layer components {
+  /* ---- surfaces ------------------------------------------------------ */
 
-::-webkit-scrollbar-thumb {
-  @apply bg-secondary rounded-full;
-}
+  .glass {
+    position: relative;
+    background-color: color-mix(in srgb, var(--color-deep) 55%, transparent);
+    backdrop-filter: blur(14px) saturate(125%);
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    border: 1px solid color-mix(in srgb, var(--color-mist) 9%, transparent);
+    border-radius: var(--radius-glass);
+    box-shadow:
+      0 30px 80px -24px rgb(0 0 0 / 0.6),
+      inset 0 1px 0 0 color-mix(in srgb, var(--color-mist) 7%, transparent);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted;
+  /* Cards that stack on top of each other cannot be see-through — any
+     transparency at all and the deck shows every card beneath it at once. The
+     border, inset highlight, shadow and spotlight still do the glass work. */
+  .glass-solid {
+    background-color: var(--color-deep);
+  }
+
+  /* Cursor-tracked lighting. --mx/--my are written straight to the element's
+     style by GlassCard, never through React state.
+
+     The interior wash is a background-image on the element itself rather than
+     an ::after, because ::after paints above the content and would tint the
+     text. ::before paints below it, so that one carries the border glow. */
+  .spotlight {
+    background-image: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--color-link) 10%, transparent),
+      transparent 62%
+    );
+  }
+
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--color-link) 65%, transparent),
+      transparent 68%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .spotlight:hover::before,
+  .spotlight:focus-within::before {
+    opacity: 1;
+  }
+
+  .mask-x {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .mask-y {
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+
+  /* ---- motion -------------------------------------------------------- */
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero-rise {
+    animation: hero-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes node-float {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(0, -5px);
+    }
+  }
+
+  @keyframes drift-a {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(6%, 4%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes drift-b {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1.08);
+    }
+    50% {
+      transform: translate3d(-5%, -6%, 0) scale(1);
+    }
+  }
+
+  .drift-a {
+    animation: drift-a 34s ease-in-out infinite;
+  }
+  .drift-b {
+    animation: drift-b 42s ease-in-out infinite;
+  }
+
+  .node-float {
+    animation: node-float var(--float-duration, 8s) ease-in-out infinite;
+    animation-delay: var(--float-delay, 0s);
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .marquee-track {
+    animation: marquee 44s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes flow-pulse {
+    0% {
+      top: 0%;
+      opacity: 0;
+    }
+    6% {
+      opacity: 1;
+    }
+    82% {
+      top: 100%;
+      opacity: 1;
+    }
+    90%,
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  .flow-pulse {
+    animation: flow-pulse 4s linear infinite;
+  }
+
+  @keyframes beacon {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  .beacon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: var(--color-signal);
+    animation: beacon 2.4s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    /* Left running at 0.01ms these would land on their end frame, which for a
+       marquee means a half-scrolled track and for the beacon an invisible ring.
+       Switch them off instead. */
+    .marquee-track,
+    .beacon::after {
+      animation: none !important;
+    }
+    .beacon::after {
+      display: none;
+    }
+  }
 }

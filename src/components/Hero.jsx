@@ -1,149 +1,123 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Download } from 'lucide-react';
+import { lazy, Suspense, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "motion/react";
+import Magnetic from "../fx/Magnetic";
+import { site } from "../site.config";
 
-const orbitTransition = {
-  repeat: Infinity,
-  duration: 24,
-  ease: "linear",
-};
+const EmbeddingSpace = lazy(() => import("./hero/EmbeddingSpace"));
 
-const capabilities = [
-  { label: "RAG", color: "text-blue-400" },
-  { label: "Agents", color: "text-purple-400" },
-  { label: "Tools", color: "text-green-400" },
-  { label: "MLOps", color: "text-blue-400" },
-  { label: "LLMOps", color: "text-purple-400" },
-  { label: "Agentic AI", color: "text-green-400" },
-];
+function hasWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext && (canvas.getContext("webgl2") || canvas.getContext("webgl")),
+    );
+  } catch {
+    return false;
+  }
+}
 
-const Hero = () => {
-  const [activeIndex, setActiveIndex] = React.useState(0);
+/** Shown while the scene loads, and instead of it when WebGL is unavailable. */
+function SceneFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0"
+      style={{
+        background:
+          "radial-gradient(44% 44% at 60% 46%, rgba(91,192,235,0.22), transparent 70%), radial-gradient(18% 18% at 57% 52%, rgba(255,180,84,0.3), transparent 70%)",
+      }}
+    />
+  );
+}
 
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % capabilities.length);
-    }, 3000); // change every 3 seconds
+export default function Hero() {
+  const sectionRef = useRef(null);
+  const inView = useInView(sectionRef, { amount: 0.15 });
+  const reduced = useReducedMotion();
+  const [webgl] = useState(hasWebGL);
 
-    return () => clearInterval(interval);
-  }, []);
+  // Staggered entrance, in order down the column.
+  const step = (i) => ({ animationDelay: `${0.08 + i * 0.09}s` });
 
   return (
     <section
-      id="home"
-      className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20"
+      id="top"
+      ref={sectionRef}
+      className="relative flex min-h-[92svh] items-center overflow-hidden pt-28 pb-20 md:pt-32"
     >
-      {/* Background */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+      {/* The scene bleeds off the right edge and sits behind the copy. */}
+      <div className="absolute inset-0 md:left-[36%]">
+        {webgl ? (
+          <Suspense fallback={<SceneFallback />}>
+            <EmbeddingSpace active={inView} reduced={Boolean(reduced)} />
+          </Suspense>
+        ) : (
+          <SceneFallback />
+        )}
       </div>
+      {/* Scrim: keeps the headline readable wherever the cloud drifts. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-ink from-20% via-ink/60 to-ink/80 md:bg-gradient-to-r md:from-ink md:from-42% md:via-ink/45 md:to-transparent"
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-12">
+      <div className="relative mx-auto w-full max-w-[1200px] px-6">
+        <div className="max-w-[38rem]">
+          <p className="hero-rise mb-6 flex items-center gap-2.5 text-sm text-haze" style={step(0)}>
+            <span className="inline-block size-1.5 rounded-full bg-signal" />
+            {site.availability}
+          </p>
 
-          {/* LEFT CONTENT */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="flex-1 text-center md:text-left"
+          <h1 className="hero-rise text-display font-semibold text-mist" style={step(1)}>
+            {site.headline}
+          </h1>
+
+          <p className="hero-rise mt-7 max-w-[33rem] text-lede text-haze" style={step(2)}>
+            {site.lede}
+          </p>
+
+          <p
+            className="hero-rise mt-4 max-w-[33rem] text-[0.95rem] leading-relaxed text-mist/70"
+            style={step(3)}
           >
-            <h2 className="text-accent font-medium mb-4 tracking-wide uppercase text-sm">
-              AI Engineer • Agentic AI & RAG Systems
-            </h2>
+            {site.proof}
+          </p>
 
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-              Building <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">
-                Production-Grade AI Systems
-              </span>
-            </h1>
-
-            <p className="text-muted text-lg md:text-xl mb-8 max-w-2xl mx-auto md:mx-0 leading-relaxed">
-              I bridge the gap between research and production. Specializing in building secure,
-              scalable <strong>Agentic RAG systems</strong> and <strong>Multi-Agent Workflows</strong>.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
+          <div className="hero-rise mt-10 flex flex-wrap items-center gap-3" style={step(4)}>
+            <Magnetic>
               <a
-                href="#projects"
-                className="group px-8 py-3 bg-accent text-primary font-semibold rounded-full flex items-center gap-2 hover:bg-accent/90 transition-all"
+                href="#work"
+                className="inline-block rounded-full bg-signal px-7 py-3 font-medium text-ink transition-colors hover:bg-signal/85"
               >
-                View Work
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                See the work
               </a>
-
+            </Magnetic>
+            <Magnetic>
               <a
-                href="/resume.pdf"
-                className="px-8 py-3 border border-gray-700 text-white font-semibold rounded-full flex items-center gap-2 hover:bg-white/5 transition-all"
+                href="#contact"
+                className="inline-block rounded-full border border-slate px-7 py-3 font-medium text-mist transition-colors hover:border-haze hover:bg-deep/60"
               >
-                Download CV
-                <Download size={18} />
+                Get in touch
               </a>
-            </div>
-          </motion.div>
-
-          {/* RIGHT SYSTEM VISUAL */}
-          <div className="flex-1 relative flex items-center justify-center">
-            <div className="relative w-80 h-80 md:w-96 md:h-96">
-
-              {/* OUTER ORBIT */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={orbitTransition}
-                className="absolute inset-0 rounded-full border border-gray-700/40"
-              />
-
-              {/* INNER ORBIT */}
-              <motion.div
-                animate={{ rotate: -360 }}
-                transition={{ ...orbitTransition, duration: 32 }}
-                className="absolute inset-8 rounded-full border border-gray-700/30"
-              />
-
-              {/* CENTRAL AI CORE */}
-              <motion.div
-                animate={{ scale: [1, 1.03, 1] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute inset-24 bg-secondary border border-gray-700 rounded-2xl flex items-center justify-center shadow-2xl"
+            </Magnetic>
+            {site.resumeUrl && (
+              <a
+                href={site.resumeUrl}
+                className="px-3 py-3 text-mist underline decoration-slate underline-offset-4 transition-colors hover:decoration-signal"
               >
-                <span className="text-6xl">🤖</span>
-              </motion.div>
-
-              {/* SEQUENTIAL CAPABILITY BADGE */}
-              <div className="absolute top-1/2 left-full ml-4 -translate-y-1/2">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={capabilities[activeIndex].label}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.5 }}
-                    className={`bg-secondary/80 backdrop-blur px-4 py-2 text-sm rounded-full border border-gray-700 shadow-md ${capabilities[activeIndex].color}`}
-                  >
-                    {capabilities[activeIndex].label}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* STATUS METADATA */}
-              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 flex gap-3">
-                <span className="px-3 py-1 text-xs rounded-full bg-secondary border border-gray-700 text-accent">
-                  6+ Years Experience
-                </span>
-                <span className="px-3 py-1 text-xs rounded-full bg-secondary border border-gray-700 text-green-400">
-                  GenAI Specialist
-                </span>
-              </div>
-
-            </div>
+                Download résumé
+              </a>
+            )}
           </div>
-
         </div>
+
+        <p
+          className="hero-rise mt-16 max-w-[21rem] text-sm leading-relaxed text-haze/75 md:absolute md:right-6 md:bottom-0 md:mt-0 md:text-right"
+          style={{ animationDelay: "1.05s" }}
+        >
+          Each dot is a document. The bright one is your question, linked to its nearest matches.
+        </p>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

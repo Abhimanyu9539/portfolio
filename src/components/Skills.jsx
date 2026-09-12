@@ -1,108 +1,58 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from "react";
+import GlassCard from "../fx/GlassCard";
+import { Reveal } from "../fx/Reveal";
+import SectionHeading from "./SectionHeading";
+import Constellation from "./Constellation";
+import { skills } from "../content";
 
-const Skills = () => {
-  const skills = {
-    "Agentic AI Frameworks": [
-      "LangGraph",
-      "LangChain",
-      "CrewAI",
-      "AutoGen",
-      "n8n (AI-driven workflows)"
-    ],
-    "Retrieval-Augmented Generation (RAG)": [
-      "Semantic & Hybrid Search",
-      "Chunking & Context Optimization",
-      "Embedding Strategies",
-      "Vector Databases (AstraDB, Pinecone, Qdrant, FAISS)"
-    ],
-    "LLM Engineering": [
-      "Prompt Engineering & Structured Outputs",
-      "Tool Calling & Function Routing",
-      "Multi-step Reasoning",
-      "Hallucination Mitigation"
-    ],
-    "Observability & Evaluation": [
-      "LangSmith, Opik",
-      "MLflow",
-      "DeepEval",
-      "RAGAS"
-    ],
-    "Backend & AI Infrastructure": [
-      "FastAPI & REST APIs",
-      "Async Processing",
-      "Model Serving & Inference Pipelines",
-      "Docker & Containerized Services"
-    ],
-    "Machine Learning & Deep Learning": [
-      "PyTorch & TensorFlow",
-      "NLP Pipelines",
-      "CNNs & Deep Learning Models",
-      "Classical ML (Regression, Classification)"
-    ],
-    "Cloud & DevOps": [
-      "AWS (EC2, EKS, S3)",
-      "GCP (Foundational Services)",
-      "CI/CD Pipelines",
-      "Linux-based Systems"
-    ],
-    "Workflow Automation": [
-      "n8n",
-      "Event-driven Automation",
-      "API-based Integrations"
-    ]
-  };
+/** Labels in the star map are unreadable on a phone, so small screens get
+ *  the same grouping as plain chips instead. */
+function ChipClusters() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {skills.map((group) => (
+        <GlassCard key={group.name} className="p-5">
+          <h3 className="text-sm font-medium text-signal">{group.name}</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {group.items.map((item) => (
+              <li
+                key={item}
+                className="rounded-full border border-slate/50 bg-ink/40 px-3 py-1 text-xs text-haze"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        </GlassCard>
+      ))}
+    </div>
+  );
+}
+
+export default function Skills() {
+  const [wide, setWide] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 768px)");
+    const sync = () => setWide(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
 
   return (
-    <section id="skills" className="py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Technical Skills & Expertise
-          </h2>
-          <div className="w-20 h-1 bg-accent mx-auto rounded-full"></div>
-          <p className="mt-6 text-muted max-w-3xl mx-auto">
-            A structured overview of the technologies and system-level capabilities
-            I use to design, build, and operate production-grade AI applications.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {Object.entries(skills).map(([category, items], index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="bg-secondary/40 p-6 rounded-2xl border border-gray-800 hover:border-accent/30 transition-all"
-            >
-              <h3 className="text-lg font-semibold mb-4 text-accent">
-                {category}
-              </h3>
-              <ul className="space-y-2">
-                {items.map((skill, i) => (
-                  <li
-                    key={i}
-                    className="text-sm text-gray-300 flex items-start gap-2"
-                  >
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-600 flex-shrink-0"></span>
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
-        </div>
+    <section id="skills" className="relative py-24 md:py-32">
+      <SectionHeading
+        title="The toolkit, mapped"
+        summary={
+          wide
+            ? "Six clusters of things I have shipped with. Hover a cluster to light it up."
+            : "Six clusters of things I have shipped with, rather than read about."
+        }
+      />
+      <div className="mx-auto mt-12 max-w-[1200px] px-6">
+        <Reveal>{wide ? <Constellation /> : <ChipClusters />}</Reveal>
       </div>
     </section>
   );
-};
-
-export default Skills;
+}

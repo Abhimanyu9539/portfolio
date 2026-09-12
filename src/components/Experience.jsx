@@ -1,100 +1,163 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Briefcase } from 'lucide-react';
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import GlassCard from "../fx/GlassCard";
+import SectionHeading from "./SectionHeading";
+import {
+  experience,
+  formatMonths,
+  inWords,
+  projects,
+  roleMonths,
+  yearsInAI,
+  yearsOfExperience,
+} from "../content";
 
-const Experience = () => {
-  const experiences = [
-    {
-      role: "AI Engineer",
-      company: "AM/NS India",
-      period: "05/2024 – Present",
-      location: "Surat, India",
-      description: [
-        "Led enterprise-wide GenAI initiatives from architecture to production, developing two production LLM-powered chatbots supporting knowledge retrieval and automated customer-facing workflows.",
-        "Built secure on-prem LLM infrastructure using Ollama, delivering sub-3-second response latency while meeting stringent data sovereignty requirements.",
-        "Achieved 50% reduction in operational costs by automating manual processes through AI agents.",
-        "Optimized LLM performance through systematic prompt engineering, improving response relevance by 35%.",
-        "Implemented comprehensive observability using LangSmith for real-time monitoring.",
-        "Designed and deployed RAG pipelines with optimized chunking and ranking strategies."
-      ]
-    },
-    {
-      role: "ML Engineer",
-      company: "Primal Infosys",
-      period: "01/2022 – 05/2024",
-      location: "Pune, India",
-      description: [
-        "Designed and implemented ML/DL models for recommendation systems serving 10,000+ users.",
-        "Conducted end-to-end data processing including cleaning, feature engineering, and standardization.",
-        "Built and benchmarked regression and neural network models, improving baseline performance by 95%.",
-        "Executed comprehensive EDA on large datasets for feature discovery."
-      ]
-    },
-    {
-      role: "Application Development Analyst",
-      company: "Accenture",
-      period: "06/2017 – 01/2020",
-      location: "Pune, India",
-      description: [
-        "Designed interactive dashboards in Power BI for business intelligence insights.",
-        "Collaborated with business stakeholders to gather requirements and deliver analytics solutions."
-      ]
-    }
-  ];
+/** Resolves a role's `shipped` ids to the cards in the deck above. */
+const byId = new Map(projects.map((project) => [project.id, project]));
+
+function Chip({ children }) {
+  return (
+    <span className="rounded-full border border-slate/50 bg-ink/40 px-3 py-1 text-xs text-haze">
+      {children}
+    </span>
+  );
+}
+
+function Role({ job, index }) {
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const lit = inView || reduced;
+  const current = !job.end;
+
+  const shipped = (job.shipped ?? []).map((id) => byId.get(id)).filter(Boolean);
 
   return (
-    <section id="experience" className="py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Professional Experience</h2>
-          <div className="w-20 h-1 bg-accent mx-auto rounded-full"></div>
-        </motion.div>
+    <li ref={ref} className="relative pl-10 md:pl-16">
+      <span
+        aria-hidden="true"
+        className={`absolute top-7 left-[-5px] size-[11px] rounded-full border transition-all duration-500 ${
+          lit
+            ? `border-signal bg-signal shadow-[0_0_14px_3px_rgba(255,180,84,0.45)] ${
+                current ? "beacon" : ""
+              }`
+            : "border-slate bg-ink"
+        }`}
+      />
+      <motion.div
+        initial={reduced ? false : { opacity: 0, x: 28 }}
+        animate={lit ? { opacity: 1, x: 0 } : undefined}
+        transition={{ duration: 0.7, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <GlassCard className="p-6 md:p-8">
+          <div className="grid gap-5 md:grid-cols-12 md:gap-10">
+            {/* when and where — the time axis, pulled out of the prose */}
+            <div className="md:col-span-4 lg:col-span-3">
+              {current && (
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-signal/40 bg-signal/10 px-2.5 py-1 text-xs tracking-wide text-signal uppercase">
+                  Now
+                </p>
+              )}
+              <p className="text-sm text-mist tabular-nums">{job.period}</p>
+              <p className="mt-1 text-sm text-haze">
+                {formatMonths(roleMonths(job))} · {job.location}
+              </p>
+            </div>
 
-        <div className="relative border-l border-gray-700 ml-4 md:ml-8 space-y-12">
-          {experiences.map((exp, index) => (
-            <motion.div 
-              key={index}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="relative pl-8 md:pl-12"
-            >
-              <div className="absolute -left-[10px] top-0 w-5 h-5 rounded-full bg-accent border-4 border-primary shadow-[0_0_10px_rgba(56,189,248,0.5)]"></div>
-              
-              <div className="bg-secondary/50 p-6 rounded-2xl border border-gray-800 hover:border-accent/30 transition-all">
-                <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
-                  <div>
-                    <h3 className="text-xl font-bold text-white">{exp.role}</h3>
-                    <p className="text-accent font-medium">{exp.company}</p>
-                  </div>
-                  <div className="text-muted text-sm mt-2 md:mt-0 flex flex-col md:items-end">
-                    <span>{exp.period}</span>
-                    <span>{exp.location}</span>
-                  </div>
+            {/* what the job was */}
+            <div className="md:col-span-8 lg:col-span-9">
+              <h3 className="text-xl font-semibold text-mist">{job.role}</h3>
+              <p className="mt-1 text-[0.95rem] text-link">{job.company}</p>
+              {job.focus && (
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-mist/75">{job.focus}</p>
+              )}
+
+              <ul className="mt-5 space-y-2.5">
+                {job.bullets.map((bullet) => (
+                  <li
+                    key={bullet}
+                    className="relative pl-5 text-[0.95rem] leading-relaxed text-haze before:absolute before:top-[0.6em] before:left-0 before:size-1 before:rounded-full before:bg-signal/60"
+                  >
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+
+              {(job.stack?.length > 0 || shipped.length > 0) && (
+                <div className="mt-6 space-y-4 border-t border-slate/25 pt-5">
+                  {job.stack?.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {job.stack.map((tool) => (
+                        <Chip key={tool}>{tool}</Chip>
+                      ))}
+                    </div>
+                  )}
+
+                  {shipped.length > 0 && (
+                    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-haze">
+                      <span>Shipped here:</span>
+                      {shipped.map((project, i) => (
+                        <span key={project.id}>
+                          <a
+                            href="#work"
+                            data-cursor="See the work"
+                            className="text-link underline decoration-link/30 underline-offset-4 transition-colors hover:decoration-link"
+                          >
+                            {project.title}
+                          </a>
+                          {i < shipped.length - 1 ? "," : ""}
+                        </span>
+                      ))}
+                    </p>
+                  )}
                 </div>
-                
-                <ul className="space-y-2">
-                  {exp.description.map((item, i) => (
-                    <li key={i} className="text-gray-400 text-sm flex items-start gap-2">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-600 flex-shrink-0"></span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
-          ))}
+              )}
+            </div>
+          </div>
+        </GlassCard>
+      </motion.div>
+    </li>
+  );
+}
+
+export default function Experience() {
+  const railRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: railRef,
+    offset: ["start 75%", "end 65%"],
+  });
+  const fill = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  // Counted from the dates in content.js, so the sentence cannot go stale.
+  const total = inWords(yearsOfExperience);
+
+  return (
+    <section id="experience" className="relative py-24 md:py-32">
+      <SectionHeading
+        title="Where I have built it"
+        summary={`${total[0].toUpperCase()}${total.slice(1)} years of software, the last ${inWords(
+          yearsInAI,
+        )} of them spent putting language models into production.`}
+      />
+
+      <div className="mx-auto mt-14 max-w-[1200px] px-6">
+        <div ref={railRef} className="relative">
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-px bg-slate/35"
+          />
+          <motion.span
+            aria-hidden="true"
+            style={{ scaleY: fill }}
+            className="absolute inset-y-0 left-0 w-px origin-top bg-gradient-to-b from-signal via-signal/70 to-link"
+          />
+          <ol className="space-y-8">
+            {experience.map((job, i) => (
+              <Role key={job.company} job={job} index={i} />
+            ))}
+          </ol>
         </div>
       </div>
     </section>
   );
-};
-
-export default Experience;
+}

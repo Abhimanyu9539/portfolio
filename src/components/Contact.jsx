@@ -1,79 +1,105 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Mail, MapPin, Phone, Linkedin, Github } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Check, Copy, Linkedin } from "lucide-react";
+import GlassCard from "../fx/GlassCard";
+import Magnetic from "../fx/Magnetic";
+import { Reveal, WordReveal } from "../fx/Reveal";
+import { site } from "../site.config";
 
-const Contact = () => {
+export default function Contact() {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+    } catch {
+      // Clipboard blocked (insecure context or denied permission). The address
+      // is a mailto link right above this button, so there is nothing to fix.
+      setCopied(false);
+    }
+  };
+
   return (
-    <section id="contact" className="py-20 bg-secondary/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Build the Future?</h2>
-          <div className="w-20 h-1 bg-accent mx-auto rounded-full"></div>
-          <p className="mt-6 text-muted max-w-2xl mx-auto">
-            I'm currently open to new opportunities for AI Engineer or Founding Engineer roles. 
-            If you're looking for someone who can take AI from concept to production, let's connect.
-          </p>
-        </motion.div>
+    <section id="contact" className="relative py-24 md:py-32">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-10 mx-auto h-[30rem] max-w-[44rem] rounded-full bg-signal/10 blur-[110px]"
+      />
 
-        <div className="flex flex-col md:flex-row gap-12 justify-center items-center">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="bg-primary p-8 rounded-3xl border border-gray-800 w-full max-w-md"
+      <div className="relative mx-auto max-w-[1200px] px-6">
+        <GlassCard className="mx-auto max-w-[56rem] p-8 text-center md:p-14">
+          <Reveal as="p" className="inline-flex items-center gap-2.5 text-sm text-haze">
+            <span className="beacon relative inline-block size-2 rounded-full bg-signal" />
+            {site.availability}
+          </Reveal>
+
+          <WordReveal
+            text={site.contactHeadline}
+            delay={0.1}
+            className="mt-6 text-section font-semibold text-balance text-mist"
+          />
+
+          <Reveal delay={0.2} className="mt-8">
+            <a
+              href={`mailto:${site.email}`}
+              className="inline-block text-title font-semibold break-words text-mist underline decoration-slate underline-offset-[6px] transition-colors hover:decoration-signal"
+            >
+              {site.email}
+            </a>
+          </Reveal>
+
+          <Reveal delay={0.28} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <Magnetic>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="inline-flex items-center gap-2 rounded-full bg-signal px-6 py-3 font-medium text-ink transition-colors hover:bg-signal/85"
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                {copied ? "Copied" : "Copy email"}
+              </button>
+            </Magnetic>
+            <Magnetic>
+              <a
+                href={site.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-slate px-6 py-3 font-medium text-mist transition-colors hover:border-haze hover:bg-ink/40"
+              >
+                <Linkedin size={16} />
+                LinkedIn
+              </a>
+            </Magnetic>
+          </Reveal>
+
+          <Reveal
+            delay={0.34}
+            className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 border-t border-slate/30 pt-8 text-sm text-haze"
           >
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-accent">
-                  <Mail size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-muted">Email</p>
-                  <a href="mailto:jobsforabhi1@gmail.com" className="text-white hover:text-accent transition-colors">jobsforabhi1@gmail.com</a>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-accent">
-                  <Phone size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-muted">Phone</p>
-                  <a href="tel:+917499412049" className="text-white hover:text-accent transition-colors">+91-7499412049</a>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-accent">
-                  <MapPin size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-muted">Location</p>
-                  <p className="text-white">Surat, Gujarat, India</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 pt-8 border-t border-gray-800 flex justify-center gap-6">
-              <a href="https://www.linkedin.com/in/abhimanyu-dasarwar/" target="_blank" rel="noopener noreferrer" className="p-3 bg-secondary rounded-full text-muted hover:text-white hover:bg-accent transition-all">
-                <Linkedin size={24} />
-              </a>
-              <a href="https://github.com/Abhimanyu9539" target="_blank" rel="noopener noreferrer" className="p-3 bg-secondary rounded-full text-muted hover:text-white hover:bg-accent transition-all">
-                <Github size={24} />
-              </a>
-            </div>
-          </motion.div>
-        </div>
+            <a
+              href={`tel:${site.phone.replace(/\s/g, "")}`}
+              className="transition-colors hover:text-mist"
+            >
+              {site.phone}
+            </a>
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-mist"
+            >
+              github.com/Abhimanyu9539
+            </a>
+            <span>{site.location}</span>
+          </Reveal>
+        </GlassCard>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

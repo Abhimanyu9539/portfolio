@@ -1,18 +1,22 @@
-import React from 'react';
+import { ArrowUp } from "lucide-react";
+import { site } from "../site.config";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <footer className="bg-primary py-8 border-t border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <p className="text-muted text-sm">
-          © {new Date().getFullYear()} Abhimanyu Dasarwar. All rights reserved.
+    <footer className="relative border-t border-slate/25 py-10">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 text-sm text-haze">
+        <p>
+          © {new Date().getFullYear()} {site.name}
         </p>
-        <p className="text-xs text-gray-600 mt-2">
-          Built with React, Tailwind CSS & Framer Motion
-        </p>
+        <p className="text-haze/70">Built with React, Three.js and Tailwind.</p>
+        <a
+          href="#top"
+          className="inline-flex items-center gap-2 transition-colors hover:text-mist"
+        >
+          <ArrowUp size={15} />
+          Back to top
+        </a>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

@@ -3,8 +3,28 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 const K = 8; // neighbours the query links to
-const CLUSTERS = ["#5bc0eb", "#4f8fd6", "#7b7fe0", "#3fa9c9", "#6ba8e5"];
-const INK = "#0c1531";
+
+// three.js can't read `var()`, so the palette is resolved off the document once
+// and handed over as literal colours. index.css stays the only place the site's
+// colours are written down; the fallbacks cover a stylesheet that hasn't landed.
+const CLUSTER_VARS = ["--scene-1", "--scene-2", "--scene-3", "--scene-4", "--scene-5"];
+const CLUSTER_FALLBACKS = ["#7fa6c9", "#9fb6c9", "#6b8fae", "#b9c6d2", "#8fa8bd"];
+const CLUSTERS = CLUSTER_FALLBACKS.length;
+
+function cssColor(name, fallback) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+function readPalette() {
+  return {
+    clusters: CLUSTER_VARS.map((name, i) => cssColor(name, CLUSTER_FALLBACKS[i])),
+    ink: cssColor("--color-ink", "#0b0b0d"),
+    mist: cssColor("--color-mist", "#f0f1f4"),
+    signal: cssColor("--color-signal", "#e2c88d"),
+    link: cssColor("--color-link", "#7fa6c9"),
+  };
+}
 
 /** Deterministic RNG so the cloud looks identical on every load. */
 function mulberry32(seed) {
@@ -38,7 +58,7 @@ function easeOut(t) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-function Cloud({ count, reduced }) {
+function Cloud({ count, reduced, palette }) {
   const groupRef = useRef(null);
   const queryRef = useRef(null);
   const glowRef = useRef(null);
@@ -55,12 +75,12 @@ function Cloud({ count, reduced }) {
     const rand = mulberry32(20240517);
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
-    const centers = CLUSTERS.map(() => [
+    const centers = palette.clusters.map(() => [
       (rand() - 0.5) * 4.6,
       (rand() - 0.5) * 2.9,
       (rand() - 0.5) * 4.0,
     ]);
-    const palette = CLUSTERS.map((hex) => new THREE.Color(hex));
+    const tints = palette.clusters.map((hex) => new THREE.Color(hex));
 
     // Box-Muller, so clusters have soft gaussian falloff rather than hard edges.
     const gauss = () => {
@@ -69,17 +89,17 @@ function Cloud({ count, reduced }) {
     };
 
     for (let i = 0; i < count; i++) {
-      const c = i % CLUSTERS.length;
+      const c = i % CLUSTERS;
       positions[i * 3] = centers[c][0] + gauss() * 0.46;
       positions[i * 3 + 1] = centers[c][1] + gauss() * 0.4;
       positions[i * 3 + 2] = centers[c][2] + gauss() * 0.5;
-      const tint = palette[c].clone().multiplyScalar(0.95 + rand() * 0.35);
+      const tint = tints[c].clone().multiplyScalar(0.95 + rand() * 0.35);
       colors[i * 3] = tint.r;
       colors[i * 3 + 1] = tint.g;
       colors[i * 3 + 2] = tint.b;
     }
     return { positions, colors };
-  }, [count]);
+  }, [count, palette]);
 
   const geometries = useMemo(() => {
     const cloudGeo = new THREE.BufferGeometry();
@@ -108,7 +128,7 @@ function Cloud({ count, reduced }) {
       queryMat: new THREE.PointsMaterial({
         ...base,
         size: 0.18,
-        color: new THREE.Color("#ffb454"),
+        color: new THREE.Color(palette.signal),
         opacity: 0,
         fog: false,
         blending: THREE.AdditiveBlending,
@@ -116,7 +136,7 @@ function Cloud({ count, reduced }) {
       glowMat: new THREE.PointsMaterial({
         ...base,
         size: 0.72,
-        color: new THREE.Color("#ffb454"),
+        color: new THREE.Color(palette.signal),
         opacity: 0,
         fog: false,
         blending: THREE.AdditiveBlending,
@@ -124,12 +144,12 @@ function Cloud({ count, reduced }) {
       neighbourMat: new THREE.PointsMaterial({
         ...base,
         size: 0.14,
-        color: new THREE.Color("#e7ecf6"),
+        color: new THREE.Color(palette.mist),
         opacity: 0,
         fog: false,
       }),
       lineMat: new THREE.LineBasicMaterial({
-        color: new THREE.Color("#5bc0eb"),
+        color: new THREE.Color(palette.link),
         transparent: true,
         opacity: 0,
         depthWrite: false,
@@ -137,7 +157,7 @@ function Cloud({ count, reduced }) {
         blending: THREE.AdditiveBlending,
       }),
     };
-  }, [dot]);
+  }, [dot, palette]);
 
   useEffect(() => {
     const { cloudGeo, queryGeo, glowGeo, neighbourGeo, lineGeo } = geometries;
@@ -339,6 +359,8 @@ function Cloud({ count, reduced }) {
  * `active` pauses rendering once the hero scrolls out of view.
  */
 export default function EmbeddingSpace({ active = true, reduced = false }) {
+  const palette = useMemo(() => readPalette(), []);
+
   const count = useMemo(() => {
     if (typeof window === "undefined") return 560;
     return window.matchMedia("(pointer: coarse)").matches ? 300 : 560;
@@ -352,8 +374,8 @@ export default function EmbeddingSpace({ active = true, reduced = false }) {
       gl={{ antialias: false, powerPreference: "low-power" }}
       style={{ pointerEvents: "none" }}
     >
-      <fog attach="fog" args={[INK, 5, 11]} />
-      <Cloud count={count} reduced={reduced} />
+      <fog attach="fog" args={[palette.ink, 5, 11]} />
+      <Cloud count={count} reduced={reduced} palette={palette} />
     </Canvas>
   );
 }

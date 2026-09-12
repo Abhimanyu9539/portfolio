@@ -38,7 +38,7 @@ function Role({ job, index }) {
         aria-hidden="true"
         className={`absolute top-7 left-[-5px] size-[11px] rounded-full border transition-all duration-500 ${
           lit
-            ? `border-signal bg-signal shadow-[0_0_14px_3px_rgba(255,180,84,0.45)] ${
+            ? `border-signal bg-signal glow-signal [--glow-blur:14px] [--glow-strength:45%] ${
                 current ? "beacon" : ""
               }`
             : "border-slate bg-ink"

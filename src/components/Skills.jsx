@@ -48,7 +48,7 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      className="relative overflow-hidden bg-[#080e22] py-24 md:py-36"
+      className="relative overflow-hidden bg-abyss py-24 md:py-36"
     >
       <div
         aria-hidden="true"

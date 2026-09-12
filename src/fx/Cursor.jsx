@@ -88,7 +88,7 @@ export default function Cursor() {
 
       <motion.span
         style={{ x: dotX, y: dotY, opacity: visible && !label ? 1 : 0 }}
-        className="absolute top-0 left-0 block size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal shadow-[0_0_12px_3px_rgba(255,180,84,0.55)]"
+        className="absolute top-0 left-0 block size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal glow-signal"
       />
     </div>
   );

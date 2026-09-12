@@ -23,8 +23,10 @@ function SceneFallback() {
       aria-hidden="true"
       className="absolute inset-0"
       style={{
-        background:
-          "radial-gradient(44% 44% at 60% 46%, rgba(91,192,235,0.22), transparent 70%), radial-gradient(18% 18% at 57% 52%, rgba(255,180,84,0.3), transparent 70%)",
+        background: [
+          "radial-gradient(44% 44% at 60% 46%, color-mix(in srgb, var(--color-link) 22%, transparent), transparent 70%)",
+          "radial-gradient(18% 18% at 57% 52%, color-mix(in srgb, var(--color-signal) 30%, transparent), transparent 70%)",
+        ].join(", "),
       }}
     />
   );

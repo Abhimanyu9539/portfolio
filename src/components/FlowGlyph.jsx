@@ -36,7 +36,7 @@ export default function FlowGlyph({ steps }) {
                 className="pointer-events-none absolute top-1/2 left-[6px] z-10 w-px"
                 style={{ height: `calc((100% + 1.75rem) * ${segments})` }}
               >
-                <span className="flow-pulse absolute -left-[3px] size-[7px] -translate-y-1/2 rounded-full bg-signal shadow-[0_0_10px_2px_rgba(255,180,84,0.55)]" />
+                <span className="flow-pulse absolute -left-[3px] size-[7px] -translate-y-1/2 rounded-full bg-signal glow-signal [--glow-blur:10px] [--glow-spread:2px]" />
               </span>
             )}
 

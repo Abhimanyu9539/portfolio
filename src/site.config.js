@@ -1,3 +1,18 @@
+/**
+ * The page's sections, in scroll order. One list feeds both the header and the
+ * index rail — `nav` marks the handful short enough to fit across the header,
+ * while the rail, which has a full column to itself, shows every one.
+ */
+export const sections = [
+  { id: "work", label: "Work", nav: true },
+  { id: "pipeline", label: "Pipeline", nav: true },
+  { id: "experience", label: "Experience", nav: true },
+  { id: "skills", label: "Skills", nav: true },
+  { id: "credentials", label: "Credentials" },
+  { id: "approach", label: "Approach" },
+  { id: "contact", label: "Contact", nav: true },
+];
+
 export const site = {
   name: "Abhimanyu Dasarwar",
   role: "AI Engineer",

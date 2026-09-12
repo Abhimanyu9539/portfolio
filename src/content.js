@@ -21,6 +21,15 @@ export const projects = [
       "Contextual recall went from 70% to 95%, measured on a DeepEval harness of 50 hand-written goldens scored for recall, precision and relevancy — not spot-checked by eye. It runs on-prem against Ollama, so complaint data never leaves the network.",
     tech: ["LangGraph", "LangChain", "Ollama", "Qdrant", "DeepEval", "FastAPI", "MS SQL"],
     flow: ["Complaint in", "Hybrid retrieve", "RRF fusion", "Rerank", "Answer + cite"],
+    github: "https://github.com/Abhimanyu9539/complaint-management-system",
+    // Only the metrics that were actually measured carry numbers. `also` names
+    // the other dimensions the harness scores, without inventing figures for
+    // them — the panel renders them as measured-but-unquoted.
+    evals: {
+      harness: "DeepEval · 50 hand-written goldens",
+      metrics: [{ name: "Contextual recall", before: 70, after: 95, unit: "%" }],
+      also: ["Contextual precision", "Answer relevancy"],
+    },
   },
   {
     id: "hr-assistant",
@@ -48,7 +57,9 @@ export const projects = [
     result:
       "Retrieval time fell by about 65%, with most answers back in under four seconds. Several teams now query the archive in plain language instead of filing a request.",
     tech: ["LangGraph", "LangChain", "AstraDB", "FastAPI", "Docker"],
+    flow: ["Question", "Retrieve", "Rank per doc type", "Generate", "Answer + source"],
     diagram: docPortalDiagram,
+    github: "https://github.com/Abhimanyu9539/Document_portal",
   },
   {
     id: "product-assistant",
@@ -62,8 +73,10 @@ export const projects = [
     result:
       "Zero-result searches dropped by roughly 40% across a catalogue of several thousand products. About one in five questions is answered by the web-search fallback — queries that used to dead-end.",
     tech: ["LangGraph", "LangChain", "AstraDB", "FastAPI", "Docker", "AWS EKS"],
+    flow: ["Question", "Route", "Catalogue or web", "Synthesize", "Answer"],
     diagram: ecommerceDiagram,
     demo: "https://youtu.be/twwJIcAAuJU",
+    github: "https://github.com/Abhimanyu9539/ecommerce-product-assistant",
   },
 ];
 
@@ -215,7 +228,20 @@ export const skills = [
   },
 ];
 
-/** Headline figures for the strip under the hero. */
+/**
+ * The one figure that gets the big cell in the bento. It leads because it is
+ * the only number on this page with a written-down harness behind it — every
+ * other stat is an outcome, this one is a measurement.
+ */
+export const headlineStat = {
+  from: 70,
+  value: 95,
+  suffix: "%",
+  label: "contextual recall, complaint agent",
+  note: "Scored on 50 hand-written goldens in DeepEval — not spot-checked by eye.",
+};
+
+/** The supporting figures around it. */
 export const stats = [
   { value: yearsOfExperience, suffix: "+", label: "years building software" },
   { value: 3, label: "LLM systems in production" },
@@ -283,3 +309,120 @@ export const principles = [
     body: "Tracing, evaluation and cost tracking ship with the first deploy, not after the first incident. If I cannot see why an answer was wrong, I cannot fix it.",
   },
 ];
+
+/**
+ * The scripted walkthrough behind the Pipeline section.
+ *
+ * This is an illustration, not a live endpoint. The passages are
+ * representative of the complaint corpus rather than drawn from it — the real
+ * one is on-prem and not mine to publish. What is real is the *shape*: these
+ * are the stages the complaint agent runs, in this order, and the reordering
+ * between them is the kind each stage exists to do.
+ *
+ * The component is a dumb renderer — every stage declares its own `kind` and
+ * carries the data that kind needs, so adding a stage never means touching the
+ * component.
+ */
+export const pipeline = {
+  question: "Can a contractor claim overtime for a shutdown shift?",
+  disclaimer:
+    "Illustrative passages — the live corpus is on-prem. The stages, and the order they run in, are the real ones.",
+
+  docs: {
+    p1: { title: "Overtime Policy", ref: "§4.2 — shutdown shifts", kind: "policy" },
+    p2: { title: "Contractor Engagement Terms", ref: "§11 — hours and claims", kind: "policy" },
+    p3: { title: "Case #2291", ref: "contractor overtime claim, upheld", kind: "case" },
+    p4: { title: "Leave & Attendance Policy", ref: "§2 — recording hours", kind: "policy" },
+    p5: { title: "Shift Allowance Circular", ref: "2023 revision", kind: "policy" },
+    p6: { title: "Case #1847", ref: "shutdown overtime, rejected", kind: "case" },
+  },
+
+  stages: [
+    {
+      id: "ask",
+      name: "Question",
+      kind: "query",
+      caption:
+        "One question, asked the way people actually ask it — not in the vocabulary the policy is written in.",
+    },
+    {
+      id: "expand",
+      name: "Multi-query expansion",
+      kind: "queries",
+      caption:
+        "An LLM rewrites the question three ways. A passage that only matches one phrasing still surfaces.",
+      queries: [
+        "contractor eligibility for overtime pay during plant shutdown",
+        "are non-permanent staff entitled to shutdown shift allowance",
+        "precedent: overtime claims filed by contract workers",
+      ],
+    },
+    {
+      id: "retrieve",
+      name: "Hybrid retrieval",
+      kind: "lanes",
+      caption:
+        "BM25 and dense vectors run at the same time over both corpora. Each is wrong in a different way — which is the whole reason to run both.",
+      lanes: [
+        {
+          name: "BM25",
+          hint: "Matches the words.",
+          tone: "link",
+          hits: [
+            { doc: "p1", score: 0.91 },
+            { doc: "p5", score: 0.74 },
+            { doc: "p4", score: 0.66 },
+            { doc: "p6", score: 0.58 },
+          ],
+        },
+        {
+          name: "Dense",
+          hint: "Matches the meaning.",
+          tone: "signal",
+          hits: [
+            { doc: "p3", score: 0.88 },
+            { doc: "p1", score: 0.85 },
+            { doc: "p2", score: 0.79 },
+            { doc: "p6", score: 0.71 },
+          ],
+        },
+      ],
+    },
+    {
+      id: "fuse",
+      name: "Weighted RRF",
+      kind: "ranked",
+      caption:
+        "Reciprocal rank fusion merges the two lists by position rather than by score, so one lane's confident-but-wrong hit cannot dominate the other's.",
+      hits: [
+        { doc: "p1", from: "BM25 #1 · Dense #2" },
+        { doc: "p3", from: "Dense #1" },
+        { doc: "p6", from: "BM25 #4 · Dense #4" },
+        { doc: "p2", from: "Dense #3" },
+        { doc: "p5", from: "BM25 #2" },
+      ],
+    },
+    {
+      id: "rerank",
+      name: "Cross-encoder rerank",
+      kind: "ranked",
+      caption:
+        "The reranker reads the question against each passage instead of comparing vectors. It is the stage that notices this question is about a contractor.",
+      hits: [
+        { doc: "p2", move: 3 },
+        { doc: "p1", move: -1 },
+        { doc: "p3", move: -1 },
+        { doc: "p6", move: -1 },
+      ],
+      dropped: ["p5"],
+    },
+    {
+      id: "answer",
+      name: "Answer",
+      kind: "answer",
+      caption: "Grounded in what came back, and carrying the clauses it leaned on.",
+      text: "Yes — contractors engaged on shutdown shifts can claim overtime, but the claim is filed against §11 of the engagement terms rather than the standard overtime policy, and it needs the shift to have been logged by the site supervisor on the day.",
+      cites: ["p2", "p1", "p3"],
+    },
+  ],
+};

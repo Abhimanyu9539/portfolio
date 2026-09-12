@@ -1,4 +1,3 @@
-import GlassCard from "../fx/GlassCard";
 import { Reveal } from "../fx/Reveal";
 import SectionHeading from "./SectionHeading";
 import { principles } from "../content";
@@ -28,22 +27,27 @@ const GLYPHS = {
   ),
 };
 
+/**
+ * Three habits, set as three columns of a spread rather than three cards.
+ * Like Credentials, this is supporting material — it reads better as type on
+ * bare ground with a rule between the columns than as one more panel.
+ */
 export default function Principles() {
   return (
-    <section id="approach" className="relative py-24 md:py-32">
+    <section id="approach" className="relative py-20 md:py-24">
       <SectionHeading
         title="How I work"
         summary="Three habits that decide whether a retrieval system survives contact with real users."
       />
 
-      <div className="mx-auto mt-14 grid max-w-[1200px] gap-5 px-6 md:grid-cols-3">
+      <div className="mx-auto mt-12 grid max-w-[1200px] gap-x-14 gap-y-12 px-6 md:grid-cols-3">
         {principles.map((principle, i) => (
           <Reveal key={principle.id} delay={i * 0.08} className="h-full">
-            <GlassCard className="flex h-full flex-col p-7">
+            <div className="flex h-full flex-col border-t border-slate/30 pt-6">
               <svg
                 viewBox="0 0 48 48"
                 aria-hidden="true"
-                className="size-11 stroke-signal"
+                className="size-10 stroke-signal"
                 fill="none"
                 strokeWidth="2"
                 strokeLinecap="round"
@@ -53,7 +57,7 @@ export default function Principles() {
               </svg>
               <h3 className="mt-6 text-xl font-semibold text-mist">{principle.title}</h3>
               <p className="mt-3 text-[0.95rem] leading-relaxed text-haze">{principle.body}</p>
-            </GlassCard>
+            </div>
           </Reveal>
         ))}
       </div>

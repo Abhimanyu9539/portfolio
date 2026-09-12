@@ -4,6 +4,7 @@ import GlassCard from "../fx/GlassCard";
 import Tilt from "../fx/Tilt";
 import CountUp from "../fx/CountUp";
 import FlowGlyph from "./FlowGlyph";
+import EvalPanel from "./EvalPanel";
 
 /**
  * One card in the deck.
@@ -119,8 +120,17 @@ export default function ProjectCard({ project, index, total, progress, onZoom })
             )}
           </div>
 
-          {/* right: the visual */}
-          <div className="md:col-span-5 lg:col-span-6">
+          {/* right: the visual.
+
+              Order matters because of the deck: the next card slides up over
+              the foot of this one, so only the top of a card is reliably
+              visible. Anything that has to be seen belongs in this column, not
+              below the grid — which is why the measured results sit here and
+              take precedence over the flow glyph. The glyph is no loss on that
+              card: the Pipeline section below walks the same path in full. */}
+          <div className="flex flex-col gap-5 md:col-span-5 lg:col-span-6">
+            {project.evals && <EvalPanel evals={project.evals} />}
+
             {project.diagram ? (
               <Tilt className="h-full">
                 <button
@@ -140,7 +150,7 @@ export default function ProjectCard({ project, index, total, progress, onZoom })
                 </button>
               </Tilt>
             ) : (
-              <div className="flex h-full items-center justify-center rounded-panel border border-slate/35 bg-ink/35 px-6 py-8">
+              <div className="flex flex-1 items-center justify-center rounded-panel border border-slate/35 bg-ink/35 px-6 py-8">
                 <FlowGlyph steps={project.flow ?? []} />
               </div>
             )}

@@ -26,7 +26,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative py-24 md:py-32">
+    <section id="contact" className="relative py-28 md:py-40">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-10 mx-auto h-[30rem] max-w-[44rem] rounded-full bg-signal/10 blur-[110px]"

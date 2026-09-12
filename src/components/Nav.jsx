@@ -1,20 +1,17 @@
 import { useEffect, useState } from "react";
 import { motion, useScroll } from "motion/react";
-import { Menu, X } from "lucide-react";
-import { site } from "../site.config";
+import { Download, Menu, X } from "lucide-react";
+import { useActiveSection } from "../fx/useActiveSection";
+import { sections, site } from "../site.config";
 
-const links = [
-  { label: "Work", href: "#work", id: "work" },
-  { label: "Experience", href: "#experience", id: "experience" },
-  { label: "Skills", href: "#skills", id: "skills" },
-  { label: "Credentials", href: "#credentials", id: "credentials" },
-  { label: "Contact", href: "#contact", id: "contact" },
-];
+/** The header shows the short list; the index rail shows all of them. */
+const links = sections.filter((section) => section.nav);
+const ids = sections.map((section) => section.id);
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(null);
+  const active = useActiveSection(ids);
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
@@ -30,27 +27,6 @@ export default function Nav() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-
-  // Light the nav entry for whichever section currently owns the viewport.
-  useEffect(() => {
-    const sections = links
-      .map((link) => document.getElementById(link.id))
-      .filter(Boolean);
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.25, 0.5, 1] },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <header
@@ -70,9 +46,9 @@ export default function Nav() {
 
         <ul className="hidden items-center gap-7 md:flex">
           {links.map((link) => (
-            <li key={link.href}>
+            <li key={link.id}>
               <a
-                href={link.href}
+                href={`#${link.id}`}
                 className={`relative inline-flex items-center gap-2 text-sm transition-colors ${
                   active === link.id ? "text-mist" : "text-haze hover:text-mist"
                 }`}
@@ -87,6 +63,18 @@ export default function Nav() {
               </a>
             </li>
           ))}
+          {site.resumeUrl && (
+            <li>
+              <a
+                href={site.resumeUrl}
+                download
+                className="inline-flex items-center gap-2 rounded-full border border-slate px-4 py-1.5 text-sm text-mist transition-colors hover:border-signal hover:text-signal"
+              >
+                <Download size={14} />
+                Résumé
+              </a>
+            </li>
+          )}
         </ul>
 
         <button
@@ -103,10 +91,10 @@ export default function Nav() {
 
       {open && (
         <ul id="mobile-nav" className="border-t border-slate/30 px-6 pb-5 sm:px-8 md:hidden">
-          {links.map((link) => (
-            <li key={link.href}>
+          {sections.map((link) => (
+            <li key={link.id}>
               <a
-                href={link.href}
+                href={`#${link.id}`}
                 onClick={() => setOpen(false)}
                 className="block py-3 text-mist"
               >
@@ -114,6 +102,13 @@ export default function Nav() {
               </a>
             </li>
           ))}
+          {site.resumeUrl && (
+            <li>
+              <a href={site.resumeUrl} download className="block py-3 text-signal">
+                Download résumé
+              </a>
+            </li>
+          )}
           <li className="flex gap-5 pt-4 text-sm text-haze">
             <a href={site.linkedin} target="_blank" rel="noreferrer" className="hover:text-mist">
               LinkedIn

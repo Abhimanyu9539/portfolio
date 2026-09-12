@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import GlassCard from "../fx/GlassCard";
 import { Reveal } from "../fx/Reveal";
 import SectionHeading from "./SectionHeading";
 import Constellation from "./Constellation";
@@ -9,9 +8,9 @@ import { skills } from "../content";
  *  the same grouping as plain chips instead. */
 function ChipClusters() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-5 sm:grid-cols-2">
       {skills.map((group) => (
-        <GlassCard key={group.name} className="p-5">
+        <div key={group.name} className="border-t border-slate/30 pt-4">
           <h3 className="text-sm font-medium text-signal">{group.name}</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {group.items.map((item) => (
@@ -23,12 +22,18 @@ function ChipClusters() {
               </li>
             ))}
           </ul>
-        </GlassCard>
+        </div>
       ))}
     </div>
   );
 }
 
+/**
+ * The ground is what breaks the column here, not the content: a darker
+ * full-bleed well with no border, distinct from the lighter bordered band the
+ * Pipeline section sits in. The map itself stays inside a sane measure, so the
+ * index rail still has margin to live in at wide viewports.
+ */
 export default function Skills() {
   const [wide, setWide] = useState(false);
 
@@ -41,17 +46,28 @@ export default function Skills() {
   }, []);
 
   return (
-    <section id="skills" className="relative py-24 md:py-32">
-      <SectionHeading
-        title="The toolkit, mapped"
-        summary={
-          wide
-            ? "Six clusters of things I have shipped with. Hover a cluster to light it up."
-            : "Six clusters of things I have shipped with, rather than read about."
-        }
+    <section
+      id="skills"
+      className="relative overflow-hidden bg-[#080e22] py-24 md:py-36"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto h-[36rem] max-w-[70rem] rounded-full bg-link/[0.07] blur-[130px]"
       />
-      <div className="mx-auto mt-12 max-w-[1200px] px-6">
-        <Reveal>{wide ? <Constellation /> : <ChipClusters />}</Reveal>
+
+      <div className="relative">
+        <SectionHeading
+          title="The toolkit, mapped"
+          summary={
+            wide
+              ? "Six clusters of things I have shipped with. Hover a cluster to light it up."
+              : "Six clusters of things I have shipped with, rather than read about."
+          }
+        />
+
+        <div className="mx-auto mt-14 max-w-[1440px] px-6">
+          <Reveal>{wide ? <Constellation /> : <ChipClusters />}</Reveal>
+        </div>
       </div>
     </section>
   );

@@ -122,7 +122,7 @@ export default function Constellation() {
         aria-label="Skills grouped into six clusters"
         onPointerMove={trackCursor}
         onPointerLeave={clearCursor}
-        className="mx-auto w-full max-w-[920px]"
+        className="mx-auto w-full max-w-[1180px]"
       >
         {edges.map((edge, i) => (
           <line

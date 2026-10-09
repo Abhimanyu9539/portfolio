@@ -7,7 +7,7 @@ import Stats from "./components/Stats";
 import Marquee from "./components/Marquee";
 import Work from "./components/Work";
 import Pipeline from "./components/Pipeline";
-import Experience from "./components/Experience";
+import TrainingLog from "./components/TrainingLog";
 import Skills from "./components/Skills";
 import Credentials from "./components/Credentials";
 import Principles from "./components/Principles";
@@ -37,7 +37,7 @@ export default function App() {
         <Marquee />
         <Work />
         <Pipeline />
-        <Experience />
+        <TrainingLog />
         <Skills />
         <Credentials />
         <Principles />

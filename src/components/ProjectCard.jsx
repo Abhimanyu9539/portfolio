@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import { motion, useInView, useReducedMotion, useTransform } from "motion/react";
+import { motion, useReducedMotion, useTransform } from "motion/react";
 import { ExternalLink, Github } from "lucide-react";
 import Panel from "../fx/Panel";
 import CountUp from "../fx/CountUp";
@@ -7,7 +6,6 @@ import Decode from "../fx/Decode";
 import StreamText from "../fx/StreamText";
 import FlowGlyph from "./FlowGlyph";
 import EvalPanel from "./EvalPanel";
-import { worldStore } from "../state/worldStore";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -26,13 +24,11 @@ function Paragraph({ label, text }) {
  * The cards are sticky siblings inside a single container, each pinned a few
  * pixels lower than the one before, so a card stays put while the next scrolls
  * up and covers it. Progress comes from the deck container, because a sticky
- * element's own rect stops moving. While a card is the one being read, its
- * head lights in the world's attention lattice.
+ * element's own rect stops moving. Work maps that same progress to the head
+ * lit in the world's attention lattice.
  */
 export default function ProjectCard({ project, index, total, progress, onZoom }) {
-  const ref = useRef(null);
   const reduced = useReducedMotion();
-  const inView = useInView(ref, { amount: 0.3 });
   const last = index === total - 1;
 
   const from = index / total;
@@ -41,13 +37,8 @@ export default function ProjectCard({ project, index, total, progress, onZoom })
   const dim = useTransform(progress, [from, to], [0, 0.5]);
   const stacked = !reduced && !last;
 
-  useEffect(() => {
-    if (inView) worldStore.set({ head: index });
-  }, [inView, index]);
-
   return (
     <motion.div
-      ref={ref}
       style={{ top: reduced ? undefined : `calc(5.5rem + ${index * 12}px)`, scale: stacked ? scale : 1 }}
       className="mb-6 md:sticky"
     >

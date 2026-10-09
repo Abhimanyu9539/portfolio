@@ -32,7 +32,9 @@ const SPECIAL = { tokens: at("L0"), attn: at("L2"), infer: at("L3"), sys: at("SY
 const near = (e, i) => Math.max(0, 1 - Math.abs(e - i));
 
 /** World units the network slides right at L6, so the bars sit beside the left-aligned contact panel. */
-const OUT_SHIFT = 3.1;
+const OUT_SHIFT = 2.8;
+/** Uniform scale of the network at L6, so the three bars read as a small chart beside the panel. */
+const OUT_SCALE = 0.5;
 
 /**
  * The network: one point cloud that morphs between formations as the station
@@ -175,6 +177,7 @@ export default function Network({ count, reduced, low }) {
     u.uOut.value = near(station, SPECIAL.out);
     // At L6 the world steps right so the softmax bars clear the narrowed Output panel (desktop only).
     group.current.position.x = low ? 0 : OUT_SHIFT * u.uOut.value;
+    group.current.scale.setScalar(low ? 1 : 1 + (OUT_SCALE - 1) * u.uOut.value);
     u.uDim.value = 1 - 0.6 * near(station, SPECIAL.sys);
     lines.material.uniforms.uAlpha.value = u.uInfer.value * u.uFade.value;
 

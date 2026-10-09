@@ -35,14 +35,14 @@ export default function Lightbox({ image, alt, onClose }) {
           role="dialog"
           aria-modal="true"
           aria-label={alt}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-sm md:p-10"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-void/95 p-4 backdrop-blur-sm md:p-10"
         >
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close diagram"
-            className="absolute top-4 right-4 rounded-sm border border-slate bg-deep p-2 text-mist transition-colors hover:border-haze md:top-6 md:right-6"
+            className="absolute top-4 right-4 border border-line-2 bg-panel p-2 text-fg transition-colors hover:border-signal hover:text-signal md:top-6 md:right-6"
           >
             <X size={20} />
           </button>
@@ -50,7 +50,7 @@ export default function Lightbox({ image, alt, onClose }) {
             src={image}
             alt={alt}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-full max-w-full rounded-panel bg-mist object-contain"
+            className="max-h-full max-w-full bg-fg object-contain"
           />
         </motion.div>
       )}

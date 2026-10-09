@@ -171,7 +171,7 @@ progress bar and readout remain.
 src/
   world/                  the one 3D world — lazy-loaded chunk
     World.jsx             fixed full-screen <Canvas>; camera rig; pauses when hidden/off-screen
-    Network.jsx           one InstancedMesh of neurons + one LineSegments of edges; morphs formations
+    Network.jsx           one Points cloud of neurons (square sprites) + one LineSegments of edges; morphs formations
     formations.js         pure: (layer, count, data) → Float32Array of target positions
     cameraPath.js         pure: progress → { position, lookAt }; progress → layer
     probe.js              pointer ray → activation pulses
@@ -239,7 +239,7 @@ depend on them.
   - `world/cameraPath.js` — progress → layer mapping at boundaries; monotonic descent.
   - `world/formations.js` — correct point counts per formation; deterministic output for a seed.
   - Boot counts equal `projects.length`, `experience.length`, `skills.length`, `passages.length`.
-  - `fx/activation.js` — 0 → `act-0`, 1 → `act-5`, clamping.
+  - `fx/activation.js` — 0 → the first legible stop (`act-1`; `act-0` is the empty-track colour), 1 → `act-5`, clamping, and the hex copy for WebGL matching `index.css`.
 - **Playwright visual pass:** screenshots at 1440 × 900 and 390 × 844 for every layer; zero console
   errors; one run with reduced motion emulated; console open/close via keyboard.
 - `npm run lint` and `npm run build` clean.

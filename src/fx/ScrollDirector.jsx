@@ -95,9 +95,20 @@ export default function ScrollDirector({ children }) {
       document.fonts?.ready.then(() => {
         if (!cancelled) sync();
       });
+      // The page keeps changing height after load (the hero's results panel,
+      // the pipeline's stages, lazy images), which would leave every trigger
+      // measured against a page that no longer exists.
+      let resizeTimer = null;
+      const resizes = new ResizeObserver(() => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(sync, 150);
+      });
+      resizes.observe(document.body);
       lock();
 
       teardown = () => {
+        resizes.disconnect();
+        clearTimeout(resizeTimer);
         triggers.forEach((trigger) => trigger?.kill());
         gsap.ticker.remove(tick);
         lenis?.destroy();

@@ -9,6 +9,12 @@ import EvalPanel from "./EvalPanel";
 
 const pad = (n) => String(n).padStart(2, "0");
 
+/** Intrinsic sizes of the diagrams in src/assets, so a lazy image reserves its box before it loads. */
+const DIAGRAM_SIZE = {
+  "document-portal": { width: 1551, height: 771 },
+  "product-assistant": { width: 1800, height: 880 },
+};
+
 function Paragraph({ label, text }) {
   return (
     <div>
@@ -126,6 +132,7 @@ export default function ProjectCard({ project, index, total, progress, onZoom })
                 <img
                   src={project.diagram}
                   alt={`${project.title} architecture diagram`}
+                  {...DIAGRAM_SIZE[project.id]}
                   loading="lazy"
                   className="block w-full object-cover object-top md:max-h-[19rem]"
                 />

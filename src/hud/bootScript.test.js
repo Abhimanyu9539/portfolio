@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOOT_KEY, bootScript, script, shouldBoot } from "./boot";
+import { BOOT_KEY, bootScript, script, shouldBoot } from "./bootScript";
 import { experience, projects, skills } from "../content";
 import { passages } from "../retrieval/corpus";
 

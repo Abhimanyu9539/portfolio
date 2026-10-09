@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useWorld, worldStore } from "../state/worldStore";
-import { markBooted, script } from "./boot";
+import { markBooted, script } from "./bootScript";
 
 const STEP_MS = [260, 1000, 1500]; // load, tokenize, ready
 const DONE_MS = 2100;

@@ -56,7 +56,8 @@ export const NEURON_VERT = /* glsl */ `
     float act = uRel[int(aOwner + 0.5)] * uTokens;
     act = max(act, step(abs(aHead - uHead), 0.5) * 0.6 * uAttn);
     float sweep = fract(uTime * 0.18);
-    act = max(act, exp(-pow((aWave - sweep) * 9.0, 2.0)) * 0.85 * uInfer);
+    float d = (aWave - sweep) * 9.0;
+    act = max(act, exp(-d * d) * 0.85 * uInfer);
     act = max(act, step(abs(aBar), 0.5) * 0.75 * uOut);
     act = max(act, uProbeOn * (1.0 - smoothstep(0.0, 1.6, distance(p.xy, uProbe.xy))));
     for (int k = 0; k < ${MAX_PULSES}; k++) {
@@ -99,7 +100,8 @@ export const EDGE_VERT = /* glsl */ `
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
-    float hot = exp(-pow((aWave - fract(uTime * 0.18)) * 9.0, 2.0));
+    float d = (aWave - fract(uTime * 0.18)) * 9.0;
+    float hot = exp(-d * d);
     vColor = ramp(0.15 + hot * 0.75);
     vAlpha = (0.06 + hot * 0.45) * uAlpha;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);

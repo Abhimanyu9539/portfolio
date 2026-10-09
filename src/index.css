@@ -632,4 +632,54 @@
       animation: none !important;
     }
   }
+
+  /* ---- streamed text --------------------------------------------------- */
+
+  /* Tokens wait hidden until their stream runs; data-streamed (set when the
+     stream finishes, or straight away under reduced motion) keeps them shown. */
+  .stream:not([data-streamed]) [data-tok] {
+    opacity: 0;
+  }
+
+  /* The caret rides on the newest token, absolutely, so it never reflows. */
+  .tok-caret {
+    position: relative;
+  }
+  .tok-caret::after {
+    content: "";
+    position: absolute;
+    right: -0.15em;
+    top: 0.15em;
+    width: 0.5em;
+    height: 1em;
+    background-color: var(--color-signal);
+    animation: caret 1.05s steps(1) infinite;
+  }
+
+  /* A metric lands lime, then settles. */
+  .metric-flash {
+    animation: metric-flash 0.9s ease-out both;
+  }
+  @keyframes metric-flash {
+    0% {
+      color: var(--color-signal);
+      text-shadow: 0 0 18px rgb(204 255 61 / 0.7);
+    }
+    100% {
+      color: inherit;
+      text-shadow: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stream [data-tok] {
+      opacity: 1 !important;
+    }
+    .tok-caret::after {
+      display: none;
+    }
+    .metric-flash {
+      animation: none !important;
+    }
+  }
 }

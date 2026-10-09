@@ -31,13 +31,16 @@ const SPECIAL = { tokens: at("L0"), attn: at("L2"), infer: at("L3"), sys: at("SY
 /** How close the eased station is to layer i: 1 on it, 0 a whole layer away. */
 const near = (e, i) => Math.max(0, 1 - Math.abs(e - i));
 
+/** World units the network slides right at L6, so the bars sit beside the left-aligned contact panel. */
+const OUT_SHIFT = 3.1;
+
 /**
  * The network: one point cloud that morphs between formations as the station
  * moves, and the inference edges. Everything per frame is a uniform write or
  * an attribute swap — the seven formations are uploaded once, and moving from
  * one layer to the next only re-points `aPosA`/`aPosB` at different buffers.
  */
-export default function Network({ count, reduced }) {
+export default function Network({ count, reduced, low }) {
   const group = useRef(null);
   const camera = useThree((s) => s.camera);
 
@@ -170,6 +173,8 @@ export default function Network({ count, reduced }) {
     u.uAttn.value = near(station, SPECIAL.attn);
     u.uInfer.value = near(station, SPECIAL.infer);
     u.uOut.value = near(station, SPECIAL.out);
+    // At L6 the world steps right so the softmax bars clear the narrowed Output panel (desktop only).
+    group.current.position.x = low ? 0 : OUT_SHIFT * u.uOut.value;
     u.uDim.value = 1 - 0.6 * near(station, SPECIAL.sys);
     lines.material.uniforms.uAlpha.value = u.uInfer.value * u.uFade.value;
 

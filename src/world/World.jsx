@@ -57,7 +57,7 @@ export default function World() {
         <fog attach="fog" args={["#050705", 6, 24]} />
         <Rig low={low} reduced={reduced} />
         <Gates />
-        <Network count={neuronCount(low)} reduced={reduced} />
+        <Network count={neuronCount(low)} reduced={reduced} low={low} />
       </Canvas>
     </div>
   );

@@ -18,7 +18,7 @@ function Softmax() {
   const lit = inView || reduced;
 
   return (
-    <div ref={ref} className="mx-auto mt-10 max-w-[30rem] text-left">
+    <div ref={ref} className="mx-auto mt-10 max-w-[30rem] text-left lg:mx-0">
       <p className="flex justify-between label-mono text-dim">
         <span>
           Next token → <span className="text-signal">hire</span>
@@ -90,7 +90,7 @@ export default function Output() {
   return (
     <section id="contact" className="relative py-28 md:py-40">
       <div className="relative mx-auto max-w-[1200px] px-6">
-        <Panel scan className="mx-auto max-w-[56rem] bg-panel/85 p-8 text-center md:p-14">
+        <Panel scan className="mx-auto max-w-[56rem] bg-panel/85 p-8 text-center md:p-14 lg:mx-0 lg:mr-auto lg:max-w-[560px] lg:text-left">
           <p className="kicker">{kickerFor("contact")}</p>
 
           <Reveal as="p" className="mt-5 inline-flex items-center gap-2.5 label-mono text-mid">
@@ -111,7 +111,7 @@ export default function Output() {
 
           <Softmax />
 
-          <Reveal delay={0.28} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Reveal delay={0.28} className="mt-10 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             <Magnetic>
               <button type="button" onClick={copyEmail} data-cursor="Copy email" className="btn-primary">
                 {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -128,7 +128,7 @@ export default function Output() {
 
           <Reveal
             delay={0.34}
-            className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 border-t border-line pt-8 label-mono text-dim"
+            className="mt-12 flex flex-wrap items-center justify-center lg:justify-start gap-x-10 gap-y-3 border-t border-line pt-8 label-mono text-dim"
           >
             <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-fg">
               {site.phone}

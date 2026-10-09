@@ -1,4 +1,4 @@
-import SmoothScroll from "./fx/SmoothScroll";
+import ScrollDirector from "./fx/ScrollDirector";
 import LazyWorld from "./world/LazyWorld";
 import Cursor from "./fx/Cursor";
 import Hud from "./hud/Hud";
@@ -21,7 +21,7 @@ import Footer from "./components/Footer";
  */
 export default function App() {
   return (
-    <SmoothScroll>
+    <ScrollDirector>
       <LazyWorld />
       <Cursor />
       <a
@@ -44,6 +44,6 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-    </SmoothScroll>
+    </ScrollDirector>
   );
 }

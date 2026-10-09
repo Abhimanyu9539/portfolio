@@ -1,0 +1,109 @@
+import { useEffect } from "react";
+import Lenis from "lenis";
+import { useReducedMotion } from "motion/react";
+import { layers } from "../site.config";
+import { frame, worldStore } from "../state/worldStore";
+import { scrollToHash, setLenis } from "./scroll";
+
+/**
+ * Owns scrolling.
+ *
+ * Lenis smooths it (never under reduced motion) and runs on GSAP's ticker, so
+ * ScrollTrigger and Lenis agree on every frame. One ScrollTrigger per layer —
+ * from its first section reaching the middle of the screen to the next
+ * layer's doing the same — turns the scroll position into the world's
+ * continuous `station` (written to `frame`, never React) and the current
+ * `layer` (written to the store, which the HUD renders). Scrolling locks while
+ * the boot runs or the console is open. In-page links route through here.
+ */
+export default function ScrollDirector({ children }) {
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    let cancelled = false;
+    let lenis = null;
+    let teardown = null;
+
+    const lock = () => {
+      const { boot, consoleOpen } = worldStore.get();
+      const locked = boot === "running" || consoleOpen;
+      document.documentElement.style.overflow = locked ? "hidden" : "";
+      if (!lenis) return;
+      if (locked) lenis.stop();
+      else lenis.start();
+    };
+    lock();
+    const unsubscribe = worldStore.subscribe(lock);
+
+    const onClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      const anchor = event.target.closest?.('a[href^="#"]');
+      if (anchor && scrollToHash(anchor.getAttribute("href"))) event.preventDefault();
+    };
+    document.addEventListener("click", onClick);
+
+    // GSAP is its own chunk: it keeps the main bundle inside budget, and nothing
+    // needs it before the first frame.
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      lenis = reduced ? null : new Lenis({ lerp: 0.09, wheelMultiplier: 1, touchMultiplier: 1.6 });
+      setLenis(lenis);
+      lenis?.on("scroll", ScrollTrigger.update);
+      const tick = (time) => lenis?.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+
+      const triggers = layers.map((layer, i) => {
+        const start = document.getElementById(layer.id);
+        const next = layers[i + 1] ? document.getElementById(layers[i + 1].id) : null;
+        if (!start) return null;
+        return ScrollTrigger.create({
+          trigger: start,
+          start: i === 0 ? "top top" : "top center",
+          ...(next ? { endTrigger: next, end: "top center" } : { end: "max" }),
+          onUpdate: (self) => {
+            frame.station = i + self.progress;
+          },
+          onToggle: (self) => {
+            if (self.isActive) worldStore.set({ layer: layer.layer });
+          },
+        });
+      });
+
+      // A reload can restore any scroll position: read it once directly.
+      const sync = () => {
+        ScrollTrigger.refresh();
+        triggers.forEach((trigger, i) => {
+          if (!trigger?.isActive) return;
+          frame.station = i + trigger.progress;
+          worldStore.set({ layer: layers[i].layer });
+        });
+      };
+      sync();
+      document.fonts?.ready.then(() => {
+        if (!cancelled) sync();
+      });
+      lock();
+
+      teardown = () => {
+        triggers.forEach((trigger) => trigger?.kill());
+        gsap.ticker.remove(tick);
+        lenis?.destroy();
+        lenis = null;
+        setLenis(null);
+      };
+    });
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("click", onClick);
+      unsubscribe();
+      teardown?.();
+      document.documentElement.style.overflow = "";
+    };
+  }, [reduced]);
+
+  return children;
+}

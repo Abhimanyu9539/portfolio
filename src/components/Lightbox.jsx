@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 
 /** Full-bleed view of an architecture diagram. Closes on Esc or backdrop click. */
 export default function Lightbox({ image, alt, onClose }) {
@@ -23,7 +24,8 @@ export default function Lightbox({ image, alt, onClose }) {
     };
   }, [image, onClose]);
 
-  return (
+  // Portalled to body: <main> is a stacking context, which would trap this under the HUD.
+  return createPortal(
     <AnimatePresence>
       {image && (
         <motion.div
@@ -54,6 +56,7 @@ export default function Lightbox({ image, alt, onClose }) {
           />
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

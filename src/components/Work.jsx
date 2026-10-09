@@ -19,6 +19,7 @@ export default function Work() {
   return (
     <section id="work" className="relative py-28 md:py-40">
       <SectionHeading
+        id="work"
         title="Four systems, shipped"
         summary="Each one starts with the problem it solved and ends with what actually changed. Keep scrolling to deal through them."
       />

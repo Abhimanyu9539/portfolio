@@ -238,6 +238,7 @@ export default function Pipeline() {
       className="relative border-y border-slate/25 bg-deep/25 py-24 md:py-32"
     >
       <SectionHeading
+        id="pipeline"
         title="What happens to a question"
         summary="The retrieval path behind the complaint agent, one stage at a time. Click any stage to stop and look at it."
       />

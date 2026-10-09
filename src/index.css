@@ -694,3 +694,12 @@
     }
   }
 }
+
+@layer components {
+  /* Nothing in the hero animates underneath the boot and is already finished
+     when it lifts: entrance animations wait while <html data-booting>. */
+  [data-booting] .hero-rise,
+  [data-booting] .denoise {
+    animation-play-state: paused;
+  }
+}

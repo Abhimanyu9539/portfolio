@@ -135,6 +135,7 @@ export default function Experience() {
   return (
     <section id="experience" className="relative overflow-x-clip py-24 md:py-32">
       <SectionHeading
+        id="experience"
         title="Where I have built it"
         summary={`${total[0].toUpperCase()}${total.slice(1)} years of software, the last ${inWords(
           yearsInAI,

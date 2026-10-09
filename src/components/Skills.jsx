@@ -57,6 +57,7 @@ export default function Skills() {
 
       <div className="relative">
         <SectionHeading
+          id="skills"
           title="The toolkit, mapped"
           summary={
             wide

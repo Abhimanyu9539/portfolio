@@ -36,6 +36,7 @@ export default function Principles() {
   return (
     <section id="approach" className="relative py-20 md:py-24">
       <SectionHeading
+        id="approach"
         title="How I work"
         summary="Three habits that decide whether a retrieval system survives contact with real users."
       />

@@ -14,6 +14,7 @@ export default function Credentials() {
   return (
     <section id="credentials" className="relative py-20 md:py-24">
       <SectionHeading
+        id="credentials"
         title="Where it came from"
         summary="The formal half — a data science diploma, an engineering degree, and the certifications I have kept current since."
       />

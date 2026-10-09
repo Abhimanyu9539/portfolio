@@ -177,7 +177,8 @@ export default function Network({ count, reduced, low }) {
     u.uOut.value = near(station, SPECIAL.out);
     // At L6 the world steps right so the softmax bars clear the narrowed Output panel (desktop only).
     group.current.position.x = low ? 0 : OUT_SHIFT * u.uOut.value;
-    group.current.scale.setScalar(low ? 1 : 1 + (OUT_SCALE - 1) * u.uOut.value);
+    const outScale = low ? 1 : 1 + (OUT_SCALE - 1) * u.uOut.value;
+    group.current.scale.setScalar(outScale);
     u.uDim.value = 1 - 0.6 * near(station, SPECIAL.sys);
     lines.material.uniforms.uAlpha.value = u.uInfer.value * u.uFade.value;
 
@@ -214,7 +215,7 @@ export default function Network({ count, reduced, low }) {
     pulses.expire(s.clock, PULSE_LIFE);
 
     u.uScale.value =
-      (three.size.height * three.viewport.dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+      (outScale * three.size.height * three.viewport.dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   });
 
   return (

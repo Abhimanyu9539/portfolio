@@ -2,30 +2,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUp, Pause, Play, RotateCcw } from "lucide-react";
 import SectionHeading from "./SectionHeading";
+import Panel from "../fx/Panel";
+import StreamText from "../fx/StreamText";
 import { pipeline } from "../content";
-import { magmaBar, magmaCss } from "../fx/magma";
+import { actBar, actCss } from "../fx/activation";
+import { frame } from "../state/worldStore";
 
 const STEP_MS = 4200;
 const EASE = [0.16, 1, 0.3, 1];
+const pad = (n) => String(n).padStart(2, "0");
 
 /** Policy and case records are two different corpora; the badge says which. */
 function Kind({ kind }) {
   const policy = kind === "policy";
   return (
-    <span
-      className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[0.7rem] font-medium stretch-narrow ${
-        policy ? "bg-link/15 text-link" : "bg-signal/15 text-signal"
-      }`}
-    >
+    <span className={`chip shrink-0 px-1.5 py-0.5 text-[0.65rem] ${policy ? "" : "chip-hot"}`}>
       {policy ? "Policy" : "Case"}
     </span>
   );
 }
 
 /**
- * One retrieved passage. Everything optional is genuinely optional — a lane hit
- * has a score, a fused hit has provenance, a reranked hit has a movement — so
- * one row serves all three stages instead of three near-identical ones.
+ * One retrieved passage. A lane hit has a score, a fused hit has provenance, a
+ * reranked hit has a movement — one row serves all three stages.
  */
 function Passage({ doc, rank, score, from, move, dropped, delay }) {
   const reduced = useReducedMotion();
@@ -35,57 +34,46 @@ function Passage({ doc, rank, score, from, move, dropped, delay }) {
       initial={reduced ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: dropped ? 0.35 : 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: EASE }}
-      className={`flex items-center gap-3 rounded-panel border px-3 py-2.5 ${
-        dropped ? "border-slate/25 bg-transparent" : "border-slate/40 bg-ink/45"
+      className={`flex items-center gap-3 border px-3 py-2.5 ${
+        dropped ? "border-line bg-transparent" : "border-line-2 bg-void/50"
       }`}
     >
-      {/* A dropped passage keeps the rank column so its title still lines up
-          with the ones above it — it just has no rank to put in it. */}
       {(rank != null || dropped) && (
-        <span className="w-5 shrink-0 text-xs text-haze/60 tabular-nums">
-          {dropped ? "—" : rank}
-        </span>
+        <span className="w-5 shrink-0 font-mono text-xs text-dim tabular-nums">{dropped ? "—" : pad(rank)}</span>
       )}
 
       <Kind kind={doc.kind} />
 
       <span className="min-w-0 flex-1">
-        <span
-          className={`block truncate text-sm ${
-            dropped ? "text-haze/70 line-through decoration-haze/40" : "text-mist"
-          }`}
-        >
+        <span className={`block truncate text-sm ${dropped ? "text-dim line-through decoration-rule" : "text-fg"}`}>
           {doc.title}
         </span>
-        <span className="block truncate text-xs text-haze/70">{doc.ref}</span>
+        <span className="block truncate text-xs text-dim">{doc.ref}</span>
       </span>
 
       {score != null && (
         <span className="flex shrink-0 items-center gap-2">
-          <span className="hidden h-1 w-20 overflow-hidden rounded-full bg-ink/80 sm:block">
+          <span className="hidden h-1 w-20 overflow-hidden bg-line sm:block">
             <motion.span
               initial={reduced ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 0.7, delay: delay + 0.15, ease: EASE }}
-              className="block h-full origin-left rounded-full"
-              style={{ width: `${score * 100}%`, ...magmaBar(score) }}
+              className="block h-full origin-left"
+              style={{ width: `${score * 100}%`, ...actBar(score) }}
             />
           </span>
-          <span
-            className="w-8 text-right text-xs tabular-nums"
-            style={{ color: magmaCss(score) }}
-          >
+          <span className="w-8 text-right font-mono text-xs tabular-nums" style={{ color: actCss(score) }}>
             {score.toFixed(2)}
           </span>
         </span>
       )}
 
-      {from && <span className="hidden shrink-0 text-xs text-haze/70 sm:block">{from}</span>}
+      {from && <span className="hidden shrink-0 font-mono text-xs text-dim sm:block">{from}</span>}
 
       {move != null && move !== 0 && (
         <span
-          className={`flex shrink-0 items-center gap-0.5 text-xs tabular-nums ${
-            move > 0 ? "text-signal" : "text-haze/60"
+          className={`flex shrink-0 items-center gap-0.5 font-mono text-xs tabular-nums ${
+            move > 0 ? "text-signal" : "text-dim"
           }`}
         >
           {move > 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
@@ -100,7 +88,7 @@ function Passage({ doc, rank, score, from, move, dropped, delay }) {
 function StageBody({ stage, docs }) {
   if (stage.kind === "query") {
     return (
-      <p className="text-lede leading-snug text-balance text-mist md:text-title md:font-semibold">
+      <p className="text-lede leading-snug text-balance text-fg md:text-title md:font-semibold">
         &ldquo;{pipeline.question}&rdquo;
       </p>
     );
@@ -115,9 +103,9 @@ function StageBody({ stage, docs }) {
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.45, delay: i * 0.12, ease: EASE }}
-            className="flex items-start gap-3 text-sm leading-relaxed text-haze"
+            className="flex items-start gap-3 font-mono text-sm leading-relaxed text-mid"
           >
-            <span className="mt-[0.4rem] size-1.5 shrink-0 rounded-full bg-link/70" />
+            <span className="shrink-0 text-signal">q{i + 1}&gt;</span>
             {query}
           </motion.li>
         ))}
@@ -129,26 +117,14 @@ function StageBody({ stage, docs }) {
     return (
       <div className="grid gap-5 md:grid-cols-2 md:gap-6">
         {stage.lanes.map((lane, li) => (
-          <div key={lane.name}>
+          <div key={lane.name} className="min-w-0">
             <p className="mb-3 flex items-baseline gap-2.5">
-              <span
-                className={`text-sm font-medium ${
-                  lane.tone === "signal" ? "text-signal" : "text-link"
-                }`}
-              >
-                {lane.name}
-              </span>
-              <span className="text-xs text-haze/70">{lane.hint}</span>
+              <span className={`font-mono text-sm ${lane.tone === "signal" ? "text-signal" : "text-fg"}`}>{lane.name}</span>
+              <span className="text-xs text-dim">{lane.hint}</span>
             </p>
             <ul className="space-y-2">
               {lane.hits.map((hit, i) => (
-                <Passage
-                  key={hit.doc}
-                  doc={docs[hit.doc]}
-                  rank={i + 1}
-                  score={hit.score}
-                  delay={li * 0.08 + i * 0.07}
-                />
+                <Passage key={hit.doc} doc={docs[hit.doc]} rank={i + 1} score={hit.score} delay={li * 0.08 + i * 0.07} />
               ))}
             </ul>
           </div>
@@ -161,23 +137,10 @@ function StageBody({ stage, docs }) {
     return (
       <ul className="space-y-2">
         {stage.hits.map((hit, i) => (
-          <Passage
-            key={hit.doc}
-            doc={docs[hit.doc]}
-            rank={i + 1}
-            from={hit.from}
-            move={hit.move}
-            delay={i * 0.08}
-          />
+          <Passage key={hit.doc} doc={docs[hit.doc]} rank={i + 1} from={hit.from} move={hit.move} delay={i * 0.08} />
         ))}
         {stage.dropped?.map((id, i) => (
-          <Passage
-            key={id}
-            doc={docs[id]}
-            rank={null}
-            dropped
-            delay={(stage.hits.length + i) * 0.08}
-          />
+          <Passage key={id} doc={docs[id]} rank={null} dropped delay={(stage.hits.length + i) * 0.08} />
         ))}
       </ul>
     );
@@ -185,14 +148,11 @@ function StageBody({ stage, docs }) {
 
   return (
     <div>
-      <p className="text-[0.98rem] leading-relaxed text-mist">{stage.text}</p>
+      <StreamText text={stage.text} className="text-[0.98rem] leading-relaxed text-fg" />
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-haze/70">Grounded in</span>
+        <span className="label-mono text-dim">Grounded in</span>
         {stage.cites.map((id) => (
-          <span
-            key={id}
-            className="inline-flex items-center gap-2 rounded-full border border-slate/50 bg-ink/50 px-3 py-1 text-xs text-haze"
-          >
+          <span key={id} className="chip items-center">
             <Kind kind={docs[id].kind} />
             {docs[id].title}
           </span>
@@ -202,6 +162,7 @@ function StageBody({ stage, docs }) {
   );
 }
 
+/** L3: the retrieval path behind the complaint agent, as an inference trace you can step through. */
 export default function Pipeline() {
   const ref = useRef(null);
   const reduced = useReducedMotion();
@@ -221,6 +182,11 @@ export default function Pipeline() {
     return () => clearTimeout(timer);
   }, [index, playing, inView, done, reduced]);
 
+  // Tell the world which stage is lit; a plain write, read by the render loop.
+  useEffect(() => {
+    frame.stage = total > 1 ? index / (total - 1) : 0;
+  }, [index, total]);
+
   const jump = useCallback((i) => {
     setPlaying(false);
     setIndex(i);
@@ -232,11 +198,7 @@ export default function Pipeline() {
   }, []);
 
   return (
-    <section
-      id="pipeline"
-      ref={ref}
-      className="relative border-y border-slate/25 bg-deep/25 py-24 md:py-32"
-    >
+    <section id="pipeline" ref={ref} className="relative border-y border-line bg-void/40 py-24 md:py-32">
       <SectionHeading
         id="pipeline"
         title="What happens to a question"
@@ -244,17 +206,17 @@ export default function Pipeline() {
       />
 
       <div className="mx-auto mt-12 max-w-[1100px] px-6">
-        {/* the question, and the transport */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-glass border border-slate/40 bg-ink/50 px-5 py-4">
-          <p className="min-w-0 flex-1 text-sm text-haze">
-            <span className="mr-2 text-haze/70">Question</span>
-            <span className="text-mist">{pipeline.question}</span>
+        <div className="panel flex flex-wrap items-center justify-between gap-4 bg-panel/85 px-5 py-4">
+          <span aria-hidden="true" className="panel-ck" />
+          <p className="min-w-0 flex-1 text-sm">
+            <span className="mr-2 label-mono text-dim">Query</span>
+            <span className="text-fg">{pipeline.question}</span>
           </p>
           <button
             type="button"
             onClick={() => (done ? replay() : setPlaying((p) => !p))}
             aria-label={done ? "Replay the walkthrough" : playing ? "Pause" : "Play"}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate/50 px-4 py-2 text-xs text-mist transition-colors hover:border-haze hover:bg-deep/60"
+            className="btn-ghost shrink-0 px-3 py-2"
           >
             {done ? (
               <>
@@ -272,41 +234,43 @@ export default function Pipeline() {
           </button>
         </div>
 
-        {/* stage rail */}
-        <ol className="mt-6 flex flex-wrap items-center gap-y-2">
-          {pipeline.stages.map((s, i) => {
-            const active = i === index;
-            const past = i < index;
-            return (
-              <li key={s.id} className="flex items-center">
-                <button
-                  type="button"
-                  onClick={() => jump(i)}
-                  aria-current={active ? "step" : undefined}
-                  className={`rounded-full px-3 py-1.5 text-xs transition-colors ${
-                    active
-                      ? "bg-signal font-semibold text-ink"
-                      : past
-                        ? "text-mist hover:bg-deep/60"
-                        : "text-haze/60 hover:bg-deep/60 hover:text-mist"
-                  }`}
-                >
-                  <span className="tabular-nums">{i + 1}</span>
-                  <span className="ml-1.5 hidden sm:inline">{s.name}</span>
-                </button>
-                {i < total - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className={`h-px w-2 sm:w-3 ${past ? "bg-signal/60" : "bg-slate/50"}`}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <div className="relative isolate mt-6">
+          <div aria-hidden="true" className="heading-scrim -inset-y-6 -left-6 -right-6" />
+  <ol className="mt-6 flex flex-wrap items-center gap-y-2">
+            {pipeline.stages.map((s, i) => {
+              const active = i === index;
+              const past = i < index;
+              return (
+                <li key={s.id} className="flex items-center">
+                  <button
+                    type="button"
+                    onClick={() => jump(i)}
+                    aria-current={active ? "step" : undefined}
+                    className={`px-3 py-1.5 font-mono text-xs transition-colors ${
+                      active
+                        ? "bg-signal font-semibold text-void"
+                        : past
+                          ? "text-fg hover:bg-panel"
+                          : "text-dim hover:bg-panel hover:text-fg"
+                    }`}
+                  >
+                    <span className="tabular-nums">{pad(i + 1)}</span>
+                    <span className="ml-1.5 hidden sm:inline">{s.name}</span>
+                  </button>
+                  {i < total - 1 && (
+                    <span aria-hidden="true" className={`h-px w-2 sm:w-3 ${past ? "bg-signal/60" : "bg-line-2"}`} />
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
 
-        {/* the stage itself */}
-        <div className="mt-6 rounded-glass border border-slate/40 bg-ink/40 p-6 md:p-8">
+        <Panel
+          label={`stage ${pad(index + 1)}/${pad(total)} · ${stage.name}`}
+          meta={done ? "complete" : playing ? "running" : "paused"}
+          className="mt-6 bg-panel/85 p-6 md:p-8"
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={stage.id}
@@ -316,17 +280,20 @@ export default function Pipeline() {
               transition={{ duration: 0.4, ease: EASE }}
             >
               <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <h3 className="text-base font-semibold text-mist">{stage.name}</h3>
-                <p className="max-w-[62ch] text-sm leading-relaxed text-haze">{stage.caption}</p>
+                <h3 className="text-base font-semibold text-fg">{stage.name}</h3>
+                <p className="max-w-[62ch] text-sm leading-relaxed text-mid">{stage.caption}</p>
               </div>
               <div className="min-h-[15rem] md:min-h-[16rem]">
                 <StageBody stage={stage} docs={pipeline.docs} />
               </div>
             </motion.div>
           </AnimatePresence>
-        </div>
+        </Panel>
 
-        <p className="mt-4 text-xs leading-relaxed text-haze/60">{pipeline.disclaimer}</p>
+        <div className="relative isolate mt-4">
+          <div aria-hidden="true" className="heading-scrim -inset-y-6 -left-6 -right-6" />
+          <p className="text-xs leading-relaxed text-dim">{pipeline.disclaimer}</p>
+        </div>
       </div>
     </section>
   );

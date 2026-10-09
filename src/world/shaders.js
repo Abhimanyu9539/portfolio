@@ -29,6 +29,7 @@ export const NEURON_VERT = /* glsl */ `
   uniform float uTokens;
   uniform float uAttn;
   uniform float uInfer;
+  uniform float uStage;
   uniform float uOut;
   uniform float uHead;
   uniform float uRel[${OWNER_SLOTS}];
@@ -55,7 +56,7 @@ export const NEURON_VERT = /* glsl */ `
 
     float act = uRel[int(aOwner + 0.5)] * uTokens;
     act = max(act, step(abs(aHead - uHead), 0.5) * 0.6 * uAttn);
-    float sweep = fract(uTime * 0.18);
+    float sweep = uStage;
     float d = (aWave - sweep) * 9.0;
     act = max(act, exp(-d * d) * 0.85 * uInfer);
     act = max(act, step(abs(aBar), 0.5) * 0.75 * uOut);
@@ -96,11 +97,12 @@ export const EDGE_VERT = /* glsl */ `
   ${RAMP}
   uniform float uTime;
   uniform float uAlpha;
+  uniform float uStage;
   attribute float aWave;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
-    float d = (aWave - fract(uTime * 0.18)) * 9.0;
+    float d = (aWave - uStage) * 9.0;
     float hot = exp(-d * d);
     vColor = ramp(0.15 + hot * 0.75);
     vAlpha = (0.06 + hot * 0.45) * uAlpha;

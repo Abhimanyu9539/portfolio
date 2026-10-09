@@ -39,6 +39,6 @@ describe("worldStore", () => {
     expect(initialState).toEqual({ layer: "L0", boot: "done", consoleOpen: false, head: 0, scores: null });
   });
   it("exposes a mutable per-frame channel", () => {
-    expect(frame).toEqual({ station: 0, pointer: { x: 0, y: 0, active: false }, pulses: [] });
+    expect(frame).toEqual({ station: 0, stage: 0, pointer: { x: 0, y: 0, active: false }, pulses: [] });
   });
 });

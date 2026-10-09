@@ -44,6 +44,8 @@ export const worldStore = createStore({ ...initialState });
 /** Mutable, per-frame. `station` 2.5 means halfway from layer 2 to layer 3; pointer is in NDC (-1…1). */
 export const frame = {
   station: 0,
+  /** 0..1, the pipeline's active stage as a fraction of the forward pass. */
+  stage: 0,
   pointer: { x: 0, y: 0, active: false },
   pulses: [],
 };

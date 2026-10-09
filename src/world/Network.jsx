@@ -81,6 +81,7 @@ export default function Network({ count, reduced }) {
         uTokens: { value: 1 },
         uAttn: { value: 0 },
         uInfer: { value: 0 },
+        uStage: { value: 0 },
         uOut: { value: 0 },
         uHead: { value: 0 },
         uRel: { value: new Float32Array(OWNER_SLOTS) },
@@ -103,7 +104,7 @@ export default function Network({ count, reduced }) {
       transparent: true,
       depthWrite: false,
       ...LIGHT,
-      uniforms: { uTime: { value: 0 }, uAlpha: { value: 0 }, uStops: { value: stops } },
+      uniforms: { uTime: { value: 0 }, uAlpha: { value: 0 }, uStage: { value: 0 }, uStops: { value: stops } },
     });
     const lines = new THREE.LineSegments(edgeGeometry, edgeMaterial);
     lines.frustumCulled = false;
@@ -171,6 +172,10 @@ export default function Network({ count, reduced }) {
     u.uOut.value = near(station, SPECIAL.out);
     u.uDim.value = 1 - 0.6 * near(station, SPECIAL.sys);
     lines.material.uniforms.uAlpha.value = u.uInfer.value * u.uFade.value;
+
+    // The lit band follows the pipeline's active stage, travelling over about a second.
+    u.uStage.value += (frame.stage - u.uStage.value) * (reduced ? 1 : Math.min(1, dt * 2.5));
+    lines.material.uniforms.uStage.value = u.uStage.value;
 
     // Search relevance eases in rather than snapping.
     const { scores, head } = worldStore.get();

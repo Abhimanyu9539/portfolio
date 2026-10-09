@@ -74,10 +74,11 @@ export default function Console() {
   const inputRef = useRef(null);
   const dialogRef = useRef(null);
   const outputRef = useRef(null);
+  const closeTimer = useRef(null);
 
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === "k") {
         e.preventDefault();
         worldStore.set({ consoleOpen: !worldStore.get().consoleOpen });
         return;
@@ -95,8 +96,13 @@ export default function Console() {
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement;
+    const lit = worldStore.get().scores;
     inputRef.current?.focus();
-    return () => opener?.focus?.({ preventScroll: true });
+    return () => {
+      clearTimeout(closeTimer.current);
+      worldStore.set({ scores: lit });
+      opener?.focus?.({ preventScroll: true });
+    };
   }, [open]);
 
   useEffect(() => {
@@ -108,7 +114,8 @@ export default function Console() {
   const perform = async (action) => {
     if (!action) return;
     if (action.type === "scroll") {
-      setTimeout(() => {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = setTimeout(() => {
         close();
         scrollToHash(action.href);
       }, 650);

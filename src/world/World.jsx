@@ -15,7 +15,7 @@ function Rig({ low, reduced }) {
   const [look] = useState(() => new THREE.Vector3(0, -0.4, 0));
 
   useFrame((_, dt) => {
-    const s = reduced ? Math.round(frame.station) : frame.station;
+    const s = reduced ? Math.min(layers.length - 1, Math.round(frame.station)) : frame.station;
     const { position, lookAt } = cameraAt(s, { count: layers.length, low });
     const k = reduced ? 1 : 1 - Math.exp(-dt * 4);
     camera.position.x += (position[0] - camera.position.x) * k;

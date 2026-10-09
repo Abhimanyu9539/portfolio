@@ -22,29 +22,3 @@ export function Reveal({ children, delay = 0, y = 24, className = "", as = "div"
     </Tag>
   );
 }
-
-/** Section headings arrive a word at a time, rising out of a clipped line. */
-export function WordReveal({ text, className = "", as: Tag = "h2", delay = 0 }) {
-  const reduced = useReducedMotion();
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
-  const words = text.split(" ");
-
-  return (
-    <Tag ref={ref} className={className}>
-      {words.map((word, i) => (
-        <span key={`${word}-${i}`} className="inline-block overflow-hidden align-bottom">
-          <motion.span
-            className="inline-block"
-            initial={reduced ? false : { y: "105%" }}
-            animate={inView || reduced ? { y: 0 } : undefined}
-            transition={{ duration: 0.75, delay: delay + i * 0.04, ease: EASE }}
-          >
-            {word}
-            {i < words.length - 1 ? " " : ""}
-          </motion.span>
-        </span>
-      ))}
-    </Tag>
-  );
-}

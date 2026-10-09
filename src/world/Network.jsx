@@ -157,7 +157,7 @@ export default function Network({ count, reduced, low }) {
 
     // Where on the descent we are. Under reduced motion the world jumps to the
     // nearest whole layer and fades in there instead of flying.
-    const station = reduced ? Math.round(frame.station) : easeStation(frame.station, COUNT);
+    const station = reduced ? Math.min(COUNT - 1, Math.round(frame.station)) : easeStation(frame.station, COUNT);
     group.current.position.y = stationY(station);
 
     const i = layerIndexAt(station, COUNT);

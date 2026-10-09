@@ -15,16 +15,6 @@
   --color-fg: #e6ebe3;
   --color-signal: #ccff3d;
 
-  /* Transitional: the pre-redesign names, pointed at Phosphor values so the
-     sections not migrated yet stay legible. Removed in the final task. */
-  --color-abyss: #050705;
-  --color-ink: #050705;
-  --color-deep: #0a0d09;
-  --color-slate: #263024;
-  --color-mist: #e6ebe3;
-  --color-haze: #a3ac9f;
-  --color-link: #e6ebe3;
-
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -72,25 +62,6 @@
     var(--act-4),
     var(--act-5)
   );
-
-  /* Transitional, for magma.js until every section is migrated. */
-  --magma-0: #1a2018;
-  --magma-1: #3a4a14;
-  --magma-2: #6e8f17;
-  --magma-3: #a6d21f;
-  --magma-4: #ccff3d;
-  --magma-5: #f1ffc9;
-  --magma-ramp: var(--act-ramp);
-}
-
-/* Archivo runs from 62% to 125% wide. Display type is set wide and heavy —
-   engineered rather than friendly — and small labels narrow, so a dense
-   readout still fits on a line without dropping to a smaller size. */
-@utility stretch-wide {
-  font-stretch: 116%;
-}
-@utility stretch-narrow {
-  font-stretch: 84%;
 }
 
 @layer base {
@@ -159,64 +130,6 @@
 
 
 @layer components {
-  /* ---- surfaces ------------------------------------------------------ */
-
-  .glass {
-    position: relative;
-    background-color: color-mix(in srgb, var(--color-panel) 92%, transparent);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-glass);
-  }
-
-  /* Cards that stack on top of each other cannot be see-through — any
-     transparency at all and the deck shows every card beneath it at once. The
-     border, inset highlight, shadow and spotlight still do the glass work. */
-  .glass-solid {
-    background-color: var(--color-deep);
-  }
-
-  /* Cursor-tracked lighting. --mx/--my are written straight to the element's
-     style by GlassCard, never through React state.
-
-     The interior wash is a background-image on the element itself rather than
-     an ::after, because ::after paints above the content and would tint the
-     text. ::before paints below it, so that one carries the border glow. */
-  .spotlight {
-    background-image: radial-gradient(
-      420px circle at var(--mx, 50%) var(--my, 0%),
-      color-mix(in srgb, var(--color-link) 10%, transparent),
-      transparent 62%
-    );
-  }
-
-  .spotlight::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: radial-gradient(
-      320px circle at var(--mx, 50%) var(--my, 0%),
-      color-mix(in srgb, var(--color-link) 65%, transparent),
-      transparent 68%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
-  }
-  .spotlight:hover::before,
-  .spotlight:focus-within::before {
-    opacity: 1;
-  }
-
   .mask-x {
     -webkit-mask-image: linear-gradient(
       to right,
@@ -226,11 +139,6 @@
       transparent
     );
     mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  }
-
-  .mask-y {
-    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
-    mask-image: linear-gradient(to bottom, #000 70%, transparent);
   }
 
   /* ---- motion -------------------------------------------------------- */
@@ -248,48 +156,6 @@
 
   .hero-rise {
     animation: hero-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  @keyframes node-float {
-    0%,
-    100% {
-      transform: translate(0, 0);
-    }
-    50% {
-      transform: translate(0, -5px);
-    }
-  }
-
-  @keyframes drift-a {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(6%, 4%, 0) scale(1.12);
-    }
-  }
-
-  @keyframes drift-b {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1.08);
-    }
-    50% {
-      transform: translate3d(-5%, -6%, 0) scale(1);
-    }
-  }
-
-  .drift-a {
-    animation: drift-a 34s ease-in-out infinite;
-  }
-  .drift-b {
-    animation: drift-b 42s ease-in-out infinite;
-  }
-
-  .node-float {
-    animation: node-float var(--float-duration, 8s) ease-in-out infinite;
-    animation-delay: var(--float-delay, 0s);
   }
 
   @keyframes marquee {
@@ -331,27 +197,6 @@
     animation: flow-pulse 4s linear infinite;
   }
 
-  @keyframes beacon {
-    0% {
-      transform: scale(1);
-      opacity: 0.55;
-    }
-    70%,
-    100% {
-      transform: scale(2.6);
-      opacity: 0;
-    }
-  }
-
-  .beacon::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 999px;
-    background-color: var(--color-signal);
-    animation: beacon 2.4s ease-out infinite;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -364,24 +209,11 @@
       transition-duration: 0.01ms !important;
     }
     /* Left running at 0.01ms these would land on their end frame, which for a
-       marquee means a half-scrolled track and for the beacon an invisible ring.
+       marquee means a half-scrolled track.
        Switch them off instead. */
-    .marquee-track,
-    .beacon::after {
+    .marquee-track {
       animation: none !important;
     }
-    .beacon::after {
-      display: none;
-    }
-  }
-}
-
-@layer components {
-  /* The accent halo under beacons, pulses and the cursor dot. Blur, spread and
-     strength stay at the call site; only the colour comes from the palette. */
-  .glow-signal {
-    box-shadow: 0 0 var(--glow-blur, 12px) var(--glow-spread, 3px)
-      color-mix(in srgb, var(--color-signal) var(--glow-strength, 55%), transparent);
   }
 }
 

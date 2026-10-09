@@ -71,6 +71,14 @@ export default function ScrollDirector({ children }) {
           onToggle: (self) => {
             if (self.isActive) worldStore.set({ layer: layer.layer });
           },
+          // At exactly scrollY 0 the first trigger is not "active" (its progress
+          // is 0), so a jump to the top (Home key) would leave the layer stale.
+          ...(i === 0 && {
+            onLeaveBack: () => {
+              frame.station = 0;
+              worldStore.set({ layer: layer.layer });
+            },
+          }),
         });
       });
 

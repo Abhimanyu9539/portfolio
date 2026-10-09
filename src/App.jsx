@@ -2,6 +2,7 @@ import ScrollDirector from "./fx/ScrollDirector";
 import LazyWorld from "./world/LazyWorld";
 import Probe from "./fx/Probe";
 import Boot from "./hud/Boot";
+import Console from "./hud/Console";
 import Hud from "./hud/Hud";
 import Hero from "./components/Hero";
 import Stats from "./components/Stats";
@@ -26,6 +27,7 @@ export default function App() {
       <LazyWorld />
       <Probe />
       <Boot />
+      <Console />
       <a
         href="#work"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[110] focus:rounded-sm focus:bg-signal focus:px-4 focus:py-2 focus:text-ink"

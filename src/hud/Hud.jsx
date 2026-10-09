@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import { sections, site } from "../site.config";
-import { useWorld } from "../state/worldStore";
+import { useWorld, worldStore } from "../state/worldStore";
 import { activeNav, readout, segments } from "./hudModel";
 
 const links = sections.filter((s) => s.nav);
@@ -76,6 +76,14 @@ export default function Hud() {
           )}
         </ul>
 
+        <button
+          type="button"
+          onClick={() => worldStore.set({ consoleOpen: true })}
+          aria-keyshortcuts="Meta+K Control+K /"
+          className="hidden items-center gap-1.5 border border-line-2 px-2.5 py-1 label-mono text-dim transition-colors hover:border-signal hover:text-signal sm:inline-flex"
+        >
+          Console <kbd className="font-mono text-fg">⌘K</kbd>
+        </button>
         <span className="live hidden label-mono text-dim sm:inline-flex">Live</span>
 
         <button

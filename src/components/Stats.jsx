@@ -4,6 +4,7 @@ import GlassCard from "../fx/GlassCard";
 import CountUp from "../fx/CountUp";
 import { Reveal } from "../fx/Reveal";
 import { headlineStat, stats } from "../content";
+import { magmaBar } from "../fx/magma";
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -26,12 +27,19 @@ function DeltaTrack({ from, to }) {
           className="absolute inset-y-0 left-0 rounded-full bg-slate/70"
           style={{ width: `${from}%` }}
         />
+        {/* The gain shows the hot end of a ramp that spans the whole 0–`to`
+            range, so it reads as the top of one scale, not a new one. */}
         <motion.span
           initial={reduced ? false : { scaleX: 0 }}
           animate={lit ? { scaleX: 1 } : undefined}
           transition={{ duration: 1, delay: 0.35, ease: EASE }}
-          className="absolute inset-y-0 origin-left rounded-full bg-gradient-to-r from-signal/60 to-signal"
-          style={{ left: `${from}%`, width: `${to - from}%` }}
+          className="absolute inset-y-0 origin-left rounded-full"
+          style={{
+            left: `${from}%`,
+            width: `${to - from}%`,
+            ...magmaBar((to - from) / to),
+            backgroundPosition: "right",
+          }}
         />
       </div>
       <div className="mt-2.5 flex justify-between text-xs text-haze/70 tabular-nums">
@@ -49,10 +57,10 @@ export default function Stats() {
         {/* The one figure with a harness behind it takes the big cell. */}
         <Reveal className="col-span-2 row-span-2 h-full">
           <GlassCard className="flex h-full flex-col justify-between p-6 md:p-9">
-            <p className="text-xs tracking-[0.14em] text-signal uppercase">Measured</p>
+            <p className="text-sm font-semibold text-signal">Measured, not estimated</p>
 
             <div className="mt-8 md:mt-0">
-              <p className="text-figure font-semibold text-mist tabular-nums">
+              <p className="text-figure font-bold text-mist tabular-nums stretch-wide">
                 <CountUp value={headlineStat.value} suffix={headlineStat.suffix ?? ""} />
               </p>
               <p className="mt-3 text-lede leading-snug text-mist">{headlineStat.label}</p>
@@ -65,7 +73,7 @@ export default function Stats() {
         {stats.map((stat, i) => (
           <Reveal key={stat.label} delay={0.08 + i * 0.07} className="h-full">
             <GlassCard className="h-full p-5 md:p-6">
-              <p className="text-[clamp(1.9rem,2.8vw,2.6rem)] leading-none font-semibold tracking-tight text-signal tabular-nums">
+              <p className="text-[clamp(1.8rem,2.6vw,2.5rem)] leading-none font-bold tracking-tight text-signal tabular-nums stretch-wide">
                 <CountUp
                   value={stat.value}
                   prefix={stat.prefix ?? ""}

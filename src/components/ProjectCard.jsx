@@ -42,19 +42,14 @@ export default function ProjectCard({ project, index, total, progress, onZoom })
         <div className="grid gap-8 md:grid-cols-12 md:gap-10">
           {/* left: the case */}
           <div className="md:col-span-7 lg:col-span-6">
-            <p className="mb-5 flex items-baseline gap-3 text-sm text-haze">
-              <span className="text-signal tabular-nums">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              {project.context}
-            </p>
+            <p className="mb-5 text-sm text-haze">{project.context}</p>
 
             {project.outcome.value != null ? (
               <p className="flex flex-wrap items-baseline gap-x-3">
                 <CountUp
                   value={project.outcome.value}
                   suffix={project.outcome.unit ?? ""}
-                  className="text-figure font-semibold text-signal tabular-nums"
+                  className="text-figure font-bold text-signal tabular-nums stretch-wide"
                 />
                 <span className="text-lede text-mist">{project.outcome.label}</span>
               </p>
@@ -64,7 +59,7 @@ export default function ProjectCard({ project, index, total, progress, onZoom })
               </p>
             )}
 
-            <h3 className="mt-5 text-xl font-semibold text-mist">{project.title}</h3>
+            <h3 className="mt-5 text-xl font-bold text-mist stretch-wide">{project.title}</h3>
 
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-haze">
               <p>

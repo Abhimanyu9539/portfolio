@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useScroll } from "motion/react";
 import SectionHeading from "./SectionHeading";
 import ProjectCard from "./ProjectCard";
 import Lightbox from "./Lightbox";
 import { projects } from "../content";
+import { projectAnchor } from "../retrieval/corpus";
 
 export default function Work() {
   const [zoomed, setZoomed] = useState(null);
@@ -24,14 +25,18 @@ export default function Work() {
 
       <div ref={deckRef} className="mx-auto mt-14 max-w-[1200px] px-6">
         {projects.map((project, i) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            index={i}
-            total={projects.length}
-            progress={scrollYProgress}
-            onZoom={setZoomed}
-          />
+          <Fragment key={project.id}>
+            {/* The hero's search links here. A marker in normal flow, because a
+                sticky card's own position stops moving once it is pinned. */}
+            <div id={projectAnchor(project)} aria-hidden="true" className="scroll-mt-24" />
+            <ProjectCard
+              project={project}
+              index={i}
+              total={projects.length}
+              progress={scrollYProgress}
+              onZoom={setZoomed}
+            />
+          </Fragment>
         ))}
       </div>
 

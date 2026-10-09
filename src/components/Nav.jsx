@@ -40,7 +40,7 @@ export default function Nav() {
       }`}
     >
       <nav className="flex items-center justify-between gap-6 px-6 py-4 sm:px-8 lg:px-12">
-        <a href="#top" className="font-semibold tracking-tight text-mist">
+        <a href="#top" className="font-bold tracking-tight text-mist stretch-wide">
           {site.name}
         </a>
 

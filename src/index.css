@@ -1,41 +1,73 @@
 @import "tailwindcss";
 
 @theme {
-  /* Neutral graphite with one brass accent — nearly monochrome on purpose.
-     Every colour in the site resolves through these eight tokens. */
-  --color-abyss: #060607;
-  --color-ink: #0b0b0d;
-  --color-deep: #17181c;
-  --color-slate: #3b3e46;
-  --color-mist: #f0f1f4;
-  --color-haze: #93979f;
-  --color-signal: #e2c88d;
-  --color-link: #7fa6c9;
+  /* Aubergine ground, bone text, and two accents taken from the two ends of
+     the magma scale below: ember for action, orchid for links and structure.
+     Every colour in the site resolves through these tokens. */
+  --color-abyss: #0b0614;
+  --color-ink: #130b20;
+  --color-deep: #1d1230;
+  --color-slate: #3e2d57;
+  --color-mist: #f6eef3;
+  --color-haze: #ab9cb9;
+  --color-signal: #ff9d6c;
+  --color-link: #d985d6;
 
-  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
 
-  --text-display: clamp(2.5rem, 5.2vw, 4.25rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.028em;
+  --text-display: clamp(2.5rem, 4.6vw, 4.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
 
-  --text-section: clamp(2.25rem, 4.2vw, 3.5rem);
-  --text-section--line-height: 1.04;
-  --text-section--letter-spacing: -0.025em;
+  --text-section: clamp(2.1rem, 3.9vw, 3.4rem);
+  --text-section--line-height: 1;
+  --text-section--letter-spacing: -0.03em;
 
   --text-figure: clamp(3rem, 5.5vw, 5rem);
   --text-figure--line-height: 0.95;
-  --text-figure--letter-spacing: -0.035em;
+  --text-figure--letter-spacing: -0.04em;
 
-  --text-title: clamp(1.75rem, 3.2vw, 2.5rem);
-  --text-title--line-height: 1.1;
-  --text-title--letter-spacing: -0.02em;
+  --text-title: clamp(1.6rem, 3vw, 2.4rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.025em;
 
-  --text-lede: clamp(1.0625rem, 1.5vw, 1.375rem);
+  --text-lede: clamp(1.0625rem, 1.4vw, 1.3rem);
   --text-lede--line-height: 1.5;
 
-  --radius-panel: 12px;
-  --radius-glass: 16px;
+  --radius-panel: 8px;
+  --radius-glass: 14px;
+}
+
+/* Relevance, and only relevance, is drawn in colour: a magma ramp from a cold
+   miss to a hot hit — the scale every attention heatmap is plotted in. The 3D
+   scene, the search results, and every score bar on the page read from these
+   six stops, so "brighter" means the same thing everywhere. */
+:root {
+  --magma-0: #2b1a4a;
+  --magma-1: #5b2391;
+  --magma-2: #a2328a;
+  --magma-3: #e2516b;
+  --magma-4: #fe9a69;
+  --magma-5: #fde8b6;
+  --magma-ramp: linear-gradient(
+    to right,
+    var(--magma-1),
+    var(--magma-2),
+    var(--magma-3),
+    var(--magma-4),
+    var(--magma-5)
+  );
+}
+
+/* Archivo runs from 62% to 125% wide. Display type is set wide and heavy —
+   engineered rather than friendly — and small labels narrow, so a dense
+   readout still fits on a line without dropping to a smaller size. */
+@utility stretch-wide {
+  font-stretch: 116%;
+}
+@utility stretch-narrow {
+  font-stretch: 84%;
 }
 
 @layer base {
@@ -321,22 +353,74 @@
   }
 }
 
-/* The hero point cloud, in the `link` colour family. three.js can't read a
-   Tailwind utility, so these are handed to it as literal values — keeping them
-   here means the scene still moves with the rest of the palette. */
-:root {
-  --scene-1: #7fa6c9;
-  --scene-2: #9fb6c9;
-  --scene-3: #6b8fae;
-  --scene-4: #b9c6d2;
-  --scene-5: #8fa8bd;
-}
-
 @layer components {
   /* The accent halo under beacons, pulses and the cursor dot. Blur, spread and
      strength stay at the call site; only the colour comes from the palette. */
   .glow-signal {
     box-shadow: 0 0 var(--glow-blur, 12px) var(--glow-spread, 3px)
       color-mix(in srgb, var(--color-signal) var(--glow-strength, 55%), transparent);
+  }
+}
+
+@layer components {
+  /* ---- the hero's search ---------------------------------------------- */
+
+  /* Headline words arrive the way a diffusion sample does: out of noise and
+     into focus. Blur, opacity and transform only, so a word coming into focus
+     never reflows the line it sits on. */
+  @keyframes denoise {
+    from {
+      opacity: 0;
+      filter: blur(16px);
+      transform: translateY(0.1em) scale(1.03);
+    }
+    55% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+    }
+  }
+
+  .denoise {
+    animation: denoise 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* A headline word that the current query matched. Colour and glow only —
+     a heavier weight would be wider, and would re-break the headline. */
+  .word-hit {
+    color: var(--magma-5);
+    text-shadow: 0 0 28px color-mix(in srgb, var(--magma-4) 55%, transparent);
+  }
+
+  /* A matched term inside a retrieved passage. */
+  .hit {
+    color: var(--color-mist);
+    background-image: linear-gradient(
+      transparent 60%,
+      color-mix(in srgb, var(--magma-3) 42%, transparent) 60%
+    );
+    border-radius: 1px;
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .caret {
+    animation: caret 1.05s steps(1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .denoise {
+      animation: none !important;
+    }
+    .caret {
+      animation: none !important;
+    }
   }
 }

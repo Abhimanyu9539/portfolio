@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import { ArrowDown, ArrowUp, Pause, Play, RotateCcw } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 import { pipeline } from "../content";
+import { magmaBar, magmaCss } from "../fx/magma";
 
 const STEP_MS = 4200;
 const EASE = [0.16, 1, 0.3, 1];
@@ -12,7 +13,7 @@ function Kind({ kind }) {
   const policy = kind === "policy";
   return (
     <span
-      className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[0.62rem] tracking-[0.1em] uppercase ${
+      className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[0.7rem] font-medium stretch-narrow ${
         policy ? "bg-link/15 text-link" : "bg-signal/15 text-signal"
       }`}
     >
@@ -64,12 +65,16 @@ function Passage({ doc, rank, score, from, move, dropped, delay }) {
           <span className="hidden h-1 w-20 overflow-hidden rounded-full bg-ink/80 sm:block">
             <motion.span
               initial={reduced ? false : { scaleX: 0 }}
-              animate={{ scaleX: score }}
+              animate={{ scaleX: 1 }}
               transition={{ duration: 0.7, delay: delay + 0.15, ease: EASE }}
-              className="block h-full w-full origin-left rounded-full bg-link/70"
+              className="block h-full origin-left rounded-full"
+              style={{ width: `${score * 100}%`, ...magmaBar(score) }}
             />
           </span>
-          <span className="w-8 text-right text-xs text-haze tabular-nums">
+          <span
+            className="w-8 text-right text-xs tabular-nums"
+            style={{ color: magmaCss(score) }}
+          >
             {score.toFixed(2)}
           </span>
         </span>
@@ -241,7 +246,7 @@ export default function Pipeline() {
         {/* the question, and the transport */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-glass border border-slate/40 bg-ink/50 px-5 py-4">
           <p className="min-w-0 flex-1 text-sm text-haze">
-            <span className="text-haze/60">Question &middot; </span>
+            <span className="mr-2 text-haze/70">Question</span>
             <span className="text-mist">{pipeline.question}</span>
           </p>
           <button
@@ -279,7 +284,7 @@ export default function Pipeline() {
                   aria-current={active ? "step" : undefined}
                   className={`rounded-full px-3 py-1.5 text-xs transition-colors ${
                     active
-                      ? "bg-signal font-medium text-ink"
+                      ? "bg-signal font-semibold text-ink"
                       : past
                         ? "text-mist hover:bg-deep/60"
                         : "text-haze/60 hover:bg-deep/60 hover:text-mist"

@@ -8,7 +8,9 @@ export default function Footer() {
         <p>
           © {new Date().getFullYear()} {site.name}
         </p>
-        <p className="text-haze/70">Built with React, Three.js and Tailwind.</p>
+        <p className="text-haze/70">
+          Built with React, three.js and Tailwind. The search is BM25, running in your browser.
+        </p>
         <a
           href="#top"
           className="inline-flex items-center gap-2 transition-colors hover:text-mist"

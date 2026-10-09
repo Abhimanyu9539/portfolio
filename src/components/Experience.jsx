@@ -11,6 +11,7 @@ import {
   yearsInAI,
   yearsOfExperience,
 } from "../content";
+import { roleAnchor } from "../retrieval/corpus";
 
 /** Resolves a role's `shipped` ids to the cards in the deck above. */
 const byId = new Map(projects.map((project) => [project.id, project]));
@@ -33,7 +34,7 @@ function Role({ job, index }) {
   const shipped = (job.shipped ?? []).map((id) => byId.get(id)).filter(Boolean);
 
   return (
-    <li ref={ref} className="relative pl-10 md:pl-16">
+    <li ref={ref} id={roleAnchor(job)} className="relative scroll-mt-24 pl-10 md:pl-16">
       <span
         aria-hidden="true"
         className={`absolute top-7 left-[-5px] size-[11px] rounded-full border transition-all duration-500 ${
@@ -54,8 +55,8 @@ function Role({ job, index }) {
             {/* when and where — the time axis, pulled out of the prose */}
             <div className="md:col-span-4 lg:col-span-3">
               {current && (
-                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-signal/40 bg-signal/10 px-2.5 py-1 text-xs tracking-wide text-signal uppercase">
-                  Now
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-signal/40 bg-signal/10 px-2.5 py-1 text-xs font-medium text-signal">
+                  Current role
                 </p>
               )}
               <p className="text-sm text-mist tabular-nums">{job.period}</p>
@@ -66,7 +67,7 @@ function Role({ job, index }) {
 
             {/* what the job was */}
             <div className="md:col-span-8 lg:col-span-9">
-              <h3 className="text-xl font-semibold text-mist">{job.role}</h3>
+              <h3 className="text-xl font-bold text-mist stretch-wide">{job.role}</h3>
               <p className="mt-1 text-[0.95rem] text-link">{job.company}</p>
               {job.focus && (
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-mist/75">{job.focus}</p>
@@ -132,7 +133,7 @@ export default function Experience() {
   const total = inWords(yearsOfExperience);
 
   return (
-    <section id="experience" className="relative py-24 md:py-32">
+    <section id="experience" className="relative overflow-x-clip py-24 md:py-32">
       <SectionHeading
         title="Where I have built it"
         summary={`${total[0].toUpperCase()}${total.slice(1)} years of software, the last ${inWords(

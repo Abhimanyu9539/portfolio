@@ -20,7 +20,7 @@ export default function Credentials() {
 
       <div className="mx-auto mt-12 grid max-w-[1200px] gap-x-16 gap-y-12 px-6 md:grid-cols-2">
         <Reveal>
-          <h3 className="text-xs tracking-[0.14em] text-signal uppercase">Education</h3>
+          <h3 className="text-sm font-semibold text-signal">Education</h3>
           <ul className="mt-6 space-y-6 border-t border-slate/30 pt-6">
             {education.map((entry) => (
               <li key={entry.school}>
@@ -32,7 +32,7 @@ export default function Credentials() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <h3 className="text-xs tracking-[0.14em] text-signal uppercase">Certifications</h3>
+          <h3 className="text-sm font-semibold text-signal">Certifications</h3>
           <ul className="mt-6 divide-y divide-slate/25 border-t border-slate/30">
             {certificates.map((cert) => (
               <li

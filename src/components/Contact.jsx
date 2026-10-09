@@ -42,7 +42,7 @@ export default function Contact() {
           <WordReveal
             text={site.contactHeadline}
             delay={0.1}
-            className="mt-6 text-section font-semibold text-balance text-mist"
+            className="mt-6 text-section font-[760] text-balance text-mist stretch-wide"
           />
 
           <Reveal delay={0.2} className="mt-8">

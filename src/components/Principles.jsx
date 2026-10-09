@@ -55,7 +55,7 @@ export default function Principles() {
               >
                 {GLYPHS[principle.id]}
               </svg>
-              <h3 className="mt-6 text-xl font-semibold text-mist">{principle.title}</h3>
+              <h3 className="mt-6 text-xl font-bold text-mist stretch-wide">{principle.title}</h3>
               <p className="mt-3 text-[0.95rem] leading-relaxed text-haze">{principle.body}</p>
             </div>
           </Reveal>

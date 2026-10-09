@@ -7,7 +7,7 @@ export default function SectionHeading({ title, summary }) {
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-16">
         <WordReveal
           text={title}
-          className="max-w-[14ch] text-section font-semibold text-mist"
+          className="max-w-[15ch] text-section font-[760] text-mist stretch-wide"
         />
         {summary && (
           <Reveal delay={0.12} as="p" className="max-w-[38ch] text-haze md:pb-2">

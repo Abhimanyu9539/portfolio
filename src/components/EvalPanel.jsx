@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
+import { magmaBar } from "../fx/magma";
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -23,13 +24,12 @@ function Bar({ label, value, unit, tone, delay, lit }) {
       <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-ink/70">
         <motion.span
           initial={reduced ? false : { scaleX: 0 }}
-          animate={lit ? { scaleX: value / 100 } : undefined}
+          animate={lit ? { scaleX: 1 } : undefined}
           transition={{ duration: 1.1, delay, ease: EASE }}
-          className={`absolute inset-y-0 left-0 w-full origin-left rounded-full ${
-            tone === "after"
-              ? "bg-gradient-to-r from-signal/70 to-signal"
-              : "bg-slate/70"
-          }`}
+          // The same ramp as every other score on the page: the after bar ends
+          // hot, the before bar ends where it stalled.
+          className="absolute inset-y-0 left-0 origin-left rounded-full"
+          style={{ width: `${value}%`, ...magmaBar(value / 100) }}
         />
       </span>
       <span
@@ -53,7 +53,7 @@ export default function EvalPanel({ evals }) {
   return (
     <div ref={ref} className="rounded-panel border border-signal/20 bg-ink/50 p-5 md:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h4 className="text-xs tracking-[0.14em] text-signal uppercase">Measured</h4>
+        <h4 className="text-sm font-semibold text-signal">Measured, not estimated</h4>
         <p className="text-xs text-haze/80">{evals.harness}</p>
       </div>
 

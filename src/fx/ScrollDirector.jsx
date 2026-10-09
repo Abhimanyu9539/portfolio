@@ -60,7 +60,10 @@ export default function ScrollDirector({ children }) {
       const triggers = layers.map((layer, i) => {
         const start = document.getElementById(layer.id);
         const next = layers[i + 1] ? document.getElementById(layers[i + 1].id) : null;
-        if (!start) return null;
+        if (!start) {
+          if (import.meta.env.DEV) console.warn(`ScrollDirector: no element with id "${layer.id}"; layer ${layer.layer} is not tracked.`);
+          return null;
+        }
         return ScrollTrigger.create({
           trigger: start,
           start: i === 0 ? "top top" : "top center",

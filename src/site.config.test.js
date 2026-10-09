@@ -15,13 +15,17 @@ describe("sections and layers", () => {
   it("has unique ids", () => {
     expect(new Set(sections.map((s) => s.id)).size).toBe(sections.length);
   });
-  it("every section id is rendered by some component", () => {
+  it("every section id is rendered on a <section> by some component", () => {
     const dir = new URL("./components/", import.meta.url);
+    const read = (file) => readFileSync(new URL(file.replaceAll("\\", "/"), dir), "utf8");
     const source = readdirSync(dir, { recursive: true })
       .filter((file) => file.endsWith(".jsx"))
-      .map((file) => readFileSync(new URL(file.replaceAll("\\", "/"), dir), "utf8"))
+      .map(read)
       .join("\n");
-    for (const { id } of sections) expect(source).toContain(`id="${id}"`);
+    // On the element itself: <SectionHeading id="work"> alone must not pass.
+    for (const { id } of sections) expect(source).toMatch(new RegExp(`<section\\b[^>]*\\bid="${id}"`));
+    expect(read("Work.jsx") + read("ProjectCard.jsx")).toContain("id={projectAnchor(");
+    expect(read("TrainingLog.jsx")).toContain("id={roleAnchor(");
   });
 });
 

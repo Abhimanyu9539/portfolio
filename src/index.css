@@ -1,63 +1,86 @@
 @import "tailwindcss";
 
 @theme {
-  /* Aubergine ground, bone text, and two accents taken from the two ends of
-     the magma scale below: ember for action, orchid for links and structure.
-     Every colour in the site resolves through these tokens. */
-  --color-abyss: #0b0614;
-  --color-ink: #130b20;
-  --color-deep: #1d1230;
-  --color-slate: #3e2d57;
-  --color-mist: #f6eef3;
-  --color-haze: #ab9cb9;
-  --color-signal: #ff9d6c;
-  --color-link: #d985d6;
+  /* Phosphor: a near-black ground, bone-green text, and one acid-lime signal.
+     Every colour on the page resolves through these tokens. `rule` is for
+     lines and decoration only — at 4.34:1 it is too dim for text; small text
+     uses `dim` (5.4:1) or brighter. */
+  --color-void: #050705;
+  --color-panel: #0a0d09;
+  --color-line: #1a2018;
+  --color-line-2: #263024;
+  --color-rule: #6e776b;
+  --color-dim: #7d877a;
+  --color-mid: #a3ac9f;
+  --color-fg: #e6ebe3;
+  --color-signal: #ccff3d;
 
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
+  /* Transitional: the pre-redesign names, pointed at Phosphor values so the
+     sections not migrated yet stay legible. Removed in the final task. */
+  --color-abyss: #050705;
+  --color-ink: #050705;
+  --color-deep: #0a0d09;
+  --color-slate: #263024;
+  --color-mist: #e6ebe3;
+  --color-haze: #a3ac9f;
+  --color-link: #e6ebe3;
 
-  --text-display: clamp(2.5rem, 4.6vw, 4.5rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.035em;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-display: clamp(2.6rem, 5vw, 4.75rem);
+  --text-display--line-height: 0.96;
+  --text-display--letter-spacing: -0.045em;
 
   --text-section: clamp(2.1rem, 3.9vw, 3.4rem);
   --text-section--line-height: 1;
-  --text-section--letter-spacing: -0.03em;
+  --text-section--letter-spacing: -0.04em;
 
   --text-figure: clamp(3rem, 5.5vw, 5rem);
   --text-figure--line-height: 0.95;
-  --text-figure--letter-spacing: -0.04em;
+  --text-figure--letter-spacing: -0.05em;
 
   --text-title: clamp(1.6rem, 3vw, 2.4rem);
   --text-title--line-height: 1.08;
-  --text-title--letter-spacing: -0.025em;
+  --text-title--letter-spacing: -0.03em;
 
-  --text-lede: clamp(1.0625rem, 1.4vw, 1.3rem);
-  --text-lede--line-height: 1.5;
+  --text-lede: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --text-lede--line-height: 1.55;
 
-  --radius-panel: 8px;
-  --radius-glass: 14px;
+  --radius-panel: 2px;
+  --radius-glass: 2px;
 }
 
-/* Relevance, and only relevance, is drawn in colour: a magma ramp from a cold
-   miss to a hot hit — the scale every attention heatmap is plotted in. The 3D
-   scene, the search results, and every score bar on the page read from these
-   six stops, so "brighter" means the same thing everywhere. */
+/* Activation, and only activation, is drawn in colour: one hue from a cold
+   miss to a white-hot hit. The 3D world, the search results and every score
+   bar on the page read from these six stops, so "brighter" means the same
+   thing everywhere. src/fx/activation.js repeats them as hex for WebGL, and a
+   test keeps the two copies in step. */
 :root {
-  --magma-0: #2b1a4a;
-  --magma-1: #5b2391;
-  --magma-2: #a2328a;
-  --magma-3: #e2516b;
-  --magma-4: #fe9a69;
-  --magma-5: #fde8b6;
-  --magma-ramp: linear-gradient(
+  --act-0: #1a2018;
+  --act-1: #3a4a14;
+  --act-2: #6e8f17;
+  --act-3: #a6d21f;
+  --act-4: #ccff3d;
+  --act-5: #f1ffc9;
+  --act-ramp: linear-gradient(
     to right,
-    var(--magma-1),
-    var(--magma-2),
-    var(--magma-3),
-    var(--magma-4),
-    var(--magma-5)
+    var(--act-1),
+    var(--act-2),
+    var(--act-3),
+    var(--act-4),
+    var(--act-5)
   );
+
+  /* Transitional, for magma.js until every section is migrated. */
+  --magma-0: #1a2018;
+  --magma-1: #3a4a14;
+  --magma-2: #6e8f17;
+  --magma-3: #a6d21f;
+  --magma-4: #ccff3d;
+  --magma-5: #f1ffc9;
+  --magma-ramp: var(--act-ramp);
 }
 
 /* Archivo runs from 62% to 125% wide. Display type is set wide and heavy —
@@ -90,8 +113,13 @@
   }
 
   body {
-    background-color: var(--color-ink);
-    color: var(--color-mist);
+    background-color: var(--color-void);
+    /* The hairline grid. With no WebGL it is the whole background. */
+    background-image:
+      linear-gradient(rgb(204 255 61 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(204 255 61 / 0.035) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--color-fg);
     font-family: var(--font-sans);
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
@@ -105,7 +133,7 @@
 
   ::selection {
     background-color: var(--color-signal);
-    color: var(--color-ink);
+    color: var(--color-void);
   }
 
   :focus-visible {
@@ -118,31 +146,26 @@
     width: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--color-ink);
+    background: var(--color-void);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--color-deep);
-    border-radius: 999px;
-    border: 2px solid var(--color-ink);
+    background: var(--color-line-2);
+    border: 2px solid var(--color-void);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-slate);
+    background: var(--color-rule);
   }
 }
+
 
 @layer components {
   /* ---- surfaces ------------------------------------------------------ */
 
   .glass {
     position: relative;
-    background-color: color-mix(in srgb, var(--color-deep) 55%, transparent);
-    backdrop-filter: blur(14px) saturate(125%);
-    -webkit-backdrop-filter: blur(14px) saturate(125%);
-    border: 1px solid color-mix(in srgb, var(--color-mist) 9%, transparent);
+    background-color: color-mix(in srgb, var(--color-panel) 92%, transparent);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-glass);
-    box-shadow:
-      0 30px 80px -24px rgb(0 0 0 / 0.6),
-      inset 0 1px 0 0 color-mix(in srgb, var(--color-mist) 7%, transparent);
   }
 
   /* Cards that stack on top of each other cannot be see-through — any
@@ -391,17 +414,14 @@
   /* A headline word that the current query matched. Colour and glow only —
      a heavier weight would be wider, and would re-break the headline. */
   .word-hit {
-    color: var(--magma-5);
-    text-shadow: 0 0 28px color-mix(in srgb, var(--magma-4) 55%, transparent);
+    color: var(--color-signal);
+    text-shadow: 0 0 28px rgb(204 255 61 / 0.45);
   }
 
   /* A matched term inside a retrieved passage. */
   .hit {
-    color: var(--color-mist);
-    background-image: linear-gradient(
-      transparent 60%,
-      color-mix(in srgb, var(--magma-3) 42%, transparent) 60%
-    );
+    color: var(--color-fg);
+    background-image: linear-gradient(transparent 60%, rgb(204 255 61 / 0.28) 60%);
     border-radius: 1px;
   }
 

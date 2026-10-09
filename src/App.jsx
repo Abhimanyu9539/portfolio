@@ -10,14 +10,14 @@ import Pipeline from "./components/Pipeline";
 import TrainingLog from "./components/TrainingLog";
 import WeightMatrix from "./components/WeightMatrix";
 import Checkpoints from "./components/Checkpoints";
-import Principles from "./components/Principles";
-import Contact from "./components/Contact";
+import SystemPrompt from "./components/SystemPrompt";
+import Output from "./components/Output";
 import Footer from "./components/Footer";
 
 /**
  * Order is a rhythm, not a list. Hero and the deck are the loud parts; the
- * strip and marquee are short beats between them; Credentials and Principles
- * are deliberately quiet so Skills and Contact land after them.
+ * strip and marquee are short beats between them; Checkpoints and the system prompt
+ * are deliberately quiet so Skills and the output land after them.
  */
 export default function App() {
   return (
@@ -40,8 +40,8 @@ export default function App() {
         <TrainingLog />
         <WeightMatrix />
         <Checkpoints />
-        <Principles />
-        <Contact />
+        <SystemPrompt />
+        <Output />
       </main>
       <Footer />
     </ScrollDirector>

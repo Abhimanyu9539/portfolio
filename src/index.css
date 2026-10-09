@@ -748,3 +748,134 @@
     color: var(--color-signal);
   }
 }
+
+@layer components {
+  /* ---- the probe cursor ------------------------------------------------- */
+
+  .probe-on,
+  .probe-on * {
+    cursor: none !important;
+  }
+  .probe-on input,
+  .probe-on textarea {
+    cursor: text !important;
+  }
+
+  .probe-reticle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .probe-reticle[data-on] {
+    opacity: 1;
+  }
+  .probe-reticle::before,
+  .probe-reticle::after {
+    content: "";
+    position: absolute;
+    background-color: var(--color-signal);
+  }
+  .probe-reticle::before {
+    left: -9px;
+    top: -0.5px;
+    width: 18px;
+    height: 1px;
+  }
+  .probe-reticle::after {
+    top: -9px;
+    left: -0.5px;
+    width: 1px;
+    height: 18px;
+  }
+  .probe-ring {
+    position: absolute;
+    left: -11px;
+    top: -11px;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgb(204 255 61 / 0.55);
+    border-radius: 999px;
+    transition:
+      transform 0.2s,
+      opacity 0.2s;
+  }
+  .probe-locked .probe-ring {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  .probe-readout {
+    position: absolute;
+    left: 16px;
+    top: -22px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--color-signal);
+    white-space: nowrap;
+  }
+
+  .probe-brackets {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transition:
+      opacity 0.15s,
+      transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+      width 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+      height 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .probe-brackets[data-on] {
+    opacity: 1;
+  }
+  .probe-brackets > i {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border: 0 solid var(--color-signal);
+  }
+  .probe-brackets > i:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-width: 1px 0 0 1px;
+  }
+  .probe-brackets > i:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-width: 1px 1px 0 0;
+  }
+  .probe-brackets > i:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 1px 1px;
+  }
+  .probe-brackets > i:nth-child(4) {
+    bottom: 0;
+    right: 0;
+    border-width: 0 1px 1px 0;
+  }
+  .probe-label {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-void);
+    background-color: var(--color-signal);
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .probe-label:empty {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .probe-brackets {
+      transition: opacity 0.15s;
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createStore, frame, initialState, worldStore } from "./worldStore";
+import { createStore, frame, initialState, pushPulse, worldStore } from "./worldStore";
 
 describe("createStore", () => {
   it("merges a patch and notifies", () => {
@@ -40,5 +40,10 @@ describe("worldStore", () => {
   });
   it("exposes a mutable per-frame channel", () => {
     expect(frame).toEqual({ station: 0, stage: 0, pointer: { x: 0, y: 0, active: false }, pulses: [] });
+  });
+  it("caps the queued pulses, since only the world drains them", () => {
+    for (let i = 0; i < 20; i++) pushPulse({ x: 0, y: 0 });
+    expect(frame.pulses.length).toBe(16);
+    frame.pulses.length = 0;
   });
 });

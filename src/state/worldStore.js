@@ -50,6 +50,13 @@ export const frame = {
   pulses: [],
 };
 
+export const MAX_QUEUED_PULSES = 16;
+
+/** Queue a pulse for the world; capped because only the world drains the queue, and it may not be mounted. */
+export function pushPulse(p) {
+  if (frame.pulses.length < MAX_QUEUED_PULSES) frame.pulses.push(p);
+}
+
 /** Subscribe a component to one primitive slice of the store. */
 export function useWorld(selector) {
   const read = () => selector(worldStore.get());

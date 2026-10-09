@@ -46,7 +46,10 @@ export default function Stats() {
   return (
     <section id="stats" className="relative py-16 md:py-24">
       <div className="mx-auto max-w-[1200px] px-6">
-        <p className="kicker mb-6">{kickerFor("stats")}</p>
+        <div className="relative isolate mb-6 w-fit">
+          <div aria-hidden="true" className="heading-scrim -inset-y-6 -left-6 -right-10" />
+          <p className="kicker">{kickerFor("stats")}</p>
+        </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:grid-rows-2">
           <Reveal className="col-span-2 row-span-2 h-full">
             <Panel

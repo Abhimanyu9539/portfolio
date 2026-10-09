@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import { sections, site } from "../site.config";
 import { useWorld, worldStore } from "../state/worldStore";
@@ -19,11 +19,16 @@ const SEGMENT = {
 export default function Hud() {
   const layer = useWorld((s) => s.layer);
   const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
   const active = activeNav(layer);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -34,7 +39,7 @@ export default function Hud() {
         open ? "bg-void" : "bg-void/80 backdrop-blur-md"
       }`}
     >
-      <nav className="flex h-14 items-center gap-4 px-4 sm:px-6 lg:px-10">
+      <nav aria-label="Sections" className="flex h-14 items-center gap-4 px-4 sm:px-6 lg:px-10">
         <a href="#top" className="shrink-0 label-mono text-dim transition-colors hover:text-fg">
           {site.name.split(" ")[0].toUpperCase()}
           <span className="text-signal">.MODEL</span>
@@ -87,6 +92,7 @@ export default function Hud() {
         <span className="live hidden label-mono text-dim sm:inline-flex">Live</span>
 
         <button
+          ref={toggle}
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
@@ -99,7 +105,7 @@ export default function Hud() {
       </nav>
 
       {open && (
-        <ul id="hud-menu" className="border-t border-line px-4 pb-5 sm:px-6 md:hidden">
+        <ul id="hud-menu" className="max-h-[calc(100svh-3.5rem-1px)] overflow-y-auto border-t border-line px-4 pb-5 sm:px-6 md:hidden">
           {sections
             .filter((s) => s.id !== "top")
             .map((s) => (

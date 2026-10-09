@@ -30,7 +30,6 @@ export default function Probe() {
     }
 
     const root = document.documentElement;
-    root.classList.add("probe-on");
     let target = null;
     let lastPulse = -Infinity;
 
@@ -51,6 +50,7 @@ export default function Probe() {
     };
 
     const onMove = (e) => {
+      root.classList.add("probe-on");
       reticle.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       reticle.current.setAttribute("data-on", "");
       readout.current.textContent = `x=${(e.clientX / window.innerWidth).toFixed(2)} y=${(e.clientY / window.innerHeight).toFixed(2)}`;
@@ -86,14 +86,16 @@ export default function Probe() {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
+    root.addEventListener("mouseleave", onLeave);
+    window.addEventListener("blur", onLeave);
     return () => {
       root.classList.remove("probe-on");
       frame.pointer.active = false;
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("scroll", onScroll);
-      document.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("blur", onLeave);
     };
   }, [fine]);
 

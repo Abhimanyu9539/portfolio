@@ -8,6 +8,11 @@ import { Reveal } from "../fx/Reveal";
 import { kickerFor, nextActions, site } from "../site.config";
 
 const EASE = [0.16, 1, 0.3, 1];
+const LABEL = {
+  email: "Email Abhimanyu",
+  linkedin: "LinkedIn profile, opens in a new tab",
+  github: "GitHub profile, opens in a new tab",
+};
 const HREF = { email: `mailto:${site.email}`, linkedin: site.linkedin, github: site.github };
 
 /** The next-token distribution over the three ways to reach me. Each bar is the link it names. */
@@ -34,7 +39,8 @@ function Softmax() {
               <a
                 href={HREF[action.key]}
                 target={external ? "_blank" : undefined}
-                rel={external ? "noreferrer" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                aria-label={`${LABEL[action.key]} (${action.p.toFixed(2)})`}
                 className="group grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3 font-mono text-sm"
               >
                 <span className={top ? "text-fg" : "text-mid group-hover:text-fg"}>{action.key}</span>
@@ -118,8 +124,11 @@ export default function Output() {
                 {copied ? "Copied" : "Copy email"}
               </button>
             </Magnetic>
+            <span role="status" className="sr-only">
+              {copied ? "Email address copied" : ""}
+            </span>
             <Magnetic>
-              <a href={site.linkedin} target="_blank" rel="noreferrer" className="btn-ghost">
+              <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost">
                 <Linkedin size={15} />
                 LinkedIn
               </a>
@@ -133,7 +142,7 @@ export default function Output() {
             <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-fg">
               {site.phone}
             </a>
-            <a href={site.github} target="_blank" rel="noreferrer" className="transition-colors hover:text-fg">
+            <a href={site.github} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-fg">
               github.com/Abhimanyu9539
             </a>
             <span>{site.location}</span>

@@ -60,7 +60,7 @@ function LossCurve() {
         style={{ gridTemplateColumns: runs.map((r) => `${(r.to - r.from).toFixed(4)}fr`).join(" ") }}
       >
         {runs.map((run) => (
-          <span key={run.job.company} className="truncate pr-2">
+          <span key={run.job.company} className="pr-2 sm:truncate">
             E{run.epoch} · {run.job.company}
           </span>
         ))}

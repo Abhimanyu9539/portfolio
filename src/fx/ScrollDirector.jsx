@@ -37,7 +37,9 @@ export default function ScrollDirector({ children }) {
 
     const onClick = (event) => {
       if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target.closest?.('a[href^="#"]');
+      if (anchor && (anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self"))) return;
       if (anchor && scrollToHash(anchor.getAttribute("href"))) event.preventDefault();
     };
     document.addEventListener("click", onClick);

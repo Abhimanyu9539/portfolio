@@ -10,8 +10,8 @@ export default function Panel({ as: Tag = "div", label, meta, scan = false, clas
       <span aria-hidden="true" className="panel-ck" />
       {scan && <span aria-hidden="true" className="panel-scan" />}
       {(label || meta) && (
-        <div className="relative mb-4 flex items-baseline justify-between gap-4 label-mono text-dim">
-          <span className="min-w-0 truncate">{label}</span>
+        <div className="relative mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 label-mono text-dim">
+          <span className="min-w-0">{label}</span>
           {meta && <span className="shrink-0">{meta}</span>}
         </div>
       )}

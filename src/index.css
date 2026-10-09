@@ -703,3 +703,19 @@
     animation-play-state: paused;
   }
 }
+
+@layer components {
+  /* A soft pool of page colour behind a heading block, so text stays legible
+     over the brightest formation. It never extends past the container padding. */
+  .heading-scrim {
+    position: absolute;
+    z-index: -10;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at 40% 55%,
+      var(--color-void) 0%,
+      color-mix(in oklab, var(--color-void) 88%, transparent) 55%,
+      transparent 100%
+    );
+  }
+}

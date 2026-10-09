@@ -1,8 +1,7 @@
 import SmoothScroll from "./fx/SmoothScroll";
 import Ambient from "./fx/Ambient";
 import Cursor from "./fx/Cursor";
-import Nav from "./components/Nav";
-import SectionIndex from "./components/SectionIndex";
+import Hud from "./hud/Hud";
 import Hero from "./components/Hero";
 import Stats from "./components/Stats";
 import Marquee from "./components/Marquee";
@@ -31,8 +30,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      <Nav />
-      <SectionIndex />
+      <Hud />
       <main>
         <Hero />
         <Stats />

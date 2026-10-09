@@ -719,3 +719,32 @@
     );
   }
 }
+
+@layer components {
+  /* ---- the weight matrix ------------------------------------------------ */
+
+  /* Every cell in a hovered row lights the same: the colour means "this row
+     is being read", never a rating. --i staggers the cells left to right. */
+  .wcell {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-mid);
+    background-color: var(--act-0);
+    border: 1px solid var(--color-line-2);
+    padding: 0.3rem 0.55rem;
+    transition:
+      background-color 0.35s,
+      color 0.35s,
+      border-color 0.35s;
+    transition-delay: calc(var(--i, 0) * 22ms);
+  }
+  .wrow:hover .wcell {
+    color: var(--color-fg);
+    background-color: color-mix(in srgb, var(--color-signal) 14%, var(--color-panel));
+    border-color: color-mix(in srgb, var(--color-signal) 55%, transparent);
+  }
+  .wrow:hover h3 {
+    color: var(--color-signal);
+  }
+}

@@ -8,8 +8,8 @@ import Marquee from "./components/Marquee";
 import Work from "./components/Work";
 import Pipeline from "./components/Pipeline";
 import TrainingLog from "./components/TrainingLog";
-import Skills from "./components/Skills";
-import Credentials from "./components/Credentials";
+import WeightMatrix from "./components/WeightMatrix";
+import Checkpoints from "./components/Checkpoints";
 import Principles from "./components/Principles";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
@@ -38,8 +38,8 @@ export default function App() {
         <Work />
         <Pipeline />
         <TrainingLog />
-        <Skills />
-        <Credentials />
+        <WeightMatrix />
+        <Checkpoints />
         <Principles />
         <Contact />
       </main>

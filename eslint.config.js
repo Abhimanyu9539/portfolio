@@ -31,7 +31,7 @@ export default [
     // arrays and material properties every frame instead of re-rendering, which
     // is how react-three-fiber is meant to be used. The immutability rule is
     // written for the React Compiler's assumptions and does not apply here.
-    files: ['src/components/hero/**/*.jsx'],
+    files: ['src/world/**/*.jsx'],
     rules: { 'react-hooks/immutability': 'off' },
   },
 ]

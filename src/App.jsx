@@ -1,5 +1,5 @@
 import SmoothScroll from "./fx/SmoothScroll";
-import Ambient from "./fx/Ambient";
+import LazyWorld from "./world/LazyWorld";
 import Cursor from "./fx/Cursor";
 import Hud from "./hud/Hud";
 import Hero from "./components/Hero";
@@ -22,7 +22,7 @@ import Footer from "./components/Footer";
 export default function App() {
   return (
     <SmoothScroll>
-      <Ambient />
+      <LazyWorld />
       <Cursor />
       <a
         href="#work"
@@ -31,7 +31,7 @@ export default function App() {
         Skip to content
       </a>
       <Hud />
-      <main>
+      <main className="relative z-10">
         <Hero />
         <Stats />
         <Marquee />

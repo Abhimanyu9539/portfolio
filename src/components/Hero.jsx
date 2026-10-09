@@ -1,12 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Magnetic from "../fx/Magnetic";
 import AskConsole from "./hero/AskConsole";
 import Results from "./hero/Results";
 import { search, tokenize } from "../retrieval/search";
 import { site } from "../site.config";
-
-const LatentSpace = lazy(() => import("./hero/LatentSpace"));
+import { worldStore } from "../state/worldStore";
 
 /** Questions a hiring manager would actually ask. The first one plays itself. */
 const SUGGESTIONS = ["What runs on-prem?", "How is RAG evaluated?", "LangGraph agents", "Measured results"];
@@ -14,33 +13,6 @@ const SUGGESTIONS = ["What runs on-prem?", "How is RAG evaluated?", "LangGraph a
 const TYPE_MS = 38;
 const DEMO_AFTER_MS = 3400;
 const EASE = [0.16, 1, 0.3, 1];
-
-function hasWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext && (canvas.getContext("webgl2") || canvas.getContext("webgl")),
-    );
-  } catch {
-    return false;
-  }
-}
-
-/** Shown while the scene loads, and instead of it when WebGL is unavailable. */
-function SceneFallback() {
-  return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-0"
-      style={{
-        background: [
-          "radial-gradient(34% 40% at 70% 46%, color-mix(in srgb, var(--magma-2) 26%, transparent), transparent 70%)",
-          "radial-gradient(14% 16% at 68% 48%, color-mix(in srgb, var(--magma-4) 30%, transparent), transparent 70%)",
-        ].join(", "),
-      }}
-    />
-  );
-}
 
 /**
  * The page as a retrieval system over itself.
@@ -51,18 +23,19 @@ function SceneFallback() {
  * first suggestion itself — once per visit — so the idea explains itself.
  */
 export default function Hero() {
-  const sectionRef = useRef(null);
   const inputRef = useRef(null);
-  const labelRefs = useRef([]);
   const typer = useRef(null);
   const touched = useRef(false);
-  const inView = useInView(sectionRef, { amount: 0.1 });
   const reduced = Boolean(useReducedMotion());
-  const [webgl] = useState(hasWebGL);
   const [query, setQuery] = useState("");
 
   const result = useMemo(() => (query.trim().length >= 2 ? search(query) : null), [query]);
   const typed = useMemo(() => new Set(tokenize(query)), [query]);
+
+  // The world lights the passages that scored.
+  useEffect(() => {
+    worldStore.set({ scores: result ? result.relevance : null });
+  }, [result]);
 
   const stopTyping = () => clearInterval(typer.current);
 
@@ -144,58 +117,8 @@ export default function Hero() {
   return (
     <section
       id="top"
-      ref={sectionRef}
       className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 md:pt-32"
     >
-      {/* The scene is pinned to one screen's height, so the hero growing to
-          fit an answer never resizes — and reframes — the canvas. */}
-      <div className="absolute inset-x-0 top-0 h-[100svh]">
-        {webgl ? (
-          <Suspense fallback={<SceneFallback />}>
-            <LatentSpace result={result} active={inView} reduced={reduced} labels={labelRefs} />
-          </Suspense>
-        ) : (
-          <SceneFallback />
-        )}
-
-        {/* Labels the scene positions over its crystals each frame. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
-          {[0, 1, 2].map((slot) => {
-            const hit = result?.hits[slot];
-            return (
-              <div
-                key={slot}
-                ref={(el) => {
-                  labelRefs.current[slot] = el;
-                }}
-                className="absolute top-0 left-0 opacity-0 will-change-transform"
-              >
-                <span className="ml-4 -translate-y-1/2 flex items-center gap-2 rounded-full border border-slate/70 bg-ink/80 py-1 pr-3 pl-1.5 text-xs whitespace-nowrap text-mist backdrop-blur-sm">
-                  <span
-                    className="grid size-4.5 place-items-center rounded-full text-[0.65rem] font-bold text-ink"
-                    style={{ background: "var(--magma-5)" }}
-                  >
-                    {slot + 1}
-                  </span>
-                  {hit?.passage.source}
-                </span>
-              </div>
-            );
-          })}
-          <div
-            ref={(el) => {
-              labelRefs.current[3] = el;
-            }}
-            className="absolute top-0 left-0 opacity-0 will-change-transform"
-          >
-            <span className="ml-4 block -translate-y-1/2 rounded-md border border-slate/60 bg-ink/75 px-2.5 py-1.5 text-xs whitespace-nowrap backdrop-blur-sm">
-              <span data-source className="block font-medium text-mist" />
-              <span data-facet className="block text-haze stretch-narrow" />
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* Scrims: the copy stays readable wherever the space drifts, and the
           hero's foot fades into the page instead of ending on a hard edge. */}
       <div

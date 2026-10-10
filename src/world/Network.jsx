@@ -81,6 +81,7 @@ export default function Network({ count, reduced, low }) {
         uMix: { value: 0 },
         uSize: { value: 0.035 },
         uScale: { value: 1 },
+        uDpr: { value: 1 },
         uFade: { value: 1 },
         uDim: { value: 1 },
         uTokens: { value: 1 },
@@ -216,6 +217,7 @@ export default function Network({ count, reduced, low }) {
 
     u.uScale.value =
       (outScale * three.size.height * three.viewport.dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    u.uDpr.value = three.viewport.dpr;
   });
 
   return (

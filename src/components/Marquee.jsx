@@ -9,7 +9,7 @@ import { tokenId } from "../fx/tokens";
  */
 export default function Marquee() {
   return (
-    <div className="marquee relative border-y border-line bg-void/60 py-3">
+    <div className="marquee relative border-y border-line bg-void/90 py-3">
       <p className="sr-only">Tools: {tools.join(", ")}.</p>
       <div aria-hidden="true" className="mask-x overflow-hidden">
         <div className="marquee-track flex w-max items-center">

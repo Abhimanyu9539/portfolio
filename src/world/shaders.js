@@ -24,6 +24,7 @@ export const NEURON_VERT = /* glsl */ `
   uniform float uMix;
   uniform float uSize;
   uniform float uScale;
+  uniform float uDpr;
   uniform float uFade;
   uniform float uDim;
   uniform float uTokens;
@@ -60,7 +61,8 @@ export const NEURON_VERT = /* glsl */ `
     float d = (aWave - sweep) * 9.0;
     act = max(act, exp(-d * d) * 0.85 * uInfer);
     act = max(act, step(abs(aBar), 0.5) * 0.5 * uOut);
-    act = max(act, uProbeOn * (1.0 - smoothstep(0.0, 1.6, distance(p.xy, uProbe.xy))));
+    // The probe alone stays in the lime (act-3/act-4): white-hot is for real hits.
+    act = max(act, 0.6 * uProbeOn * (1.0 - smoothstep(0.0, 1.6, distance(p.xy, uProbe.xy))));
     for (int k = 0; k < ${MAX_PULSES}; k++) {
       vec4 pulse = uPulses[k];
       if (pulse.w >= 0.0) {
@@ -74,7 +76,8 @@ export const NEURON_VERT = /* glsl */ `
     vColor = ramp(0.12 + act * 0.88);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * uScale * (1.0 + act * 1.6) / -mv.z;
+    // Capped at 14 CSS px, so nothing near the camera grows into a slab behind the text.
+    gl_PointSize = min(uSize * uScale * (1.0 + act * 1.6) / -mv.z, 14.0 * uDpr);
     float depth = 1.0 - smoothstep(6.0, 24.0, -mv.z);
     vAlpha = (0.2 + act * 0.8) * depth * uFade * uDim;
   }

@@ -121,6 +121,10 @@ export default function ScrollDirector({ children }) {
         lenis = null;
         setLenis(null);
       };
+    }).catch((error) => {
+      // No smoothing and no layer tracking, but the page still scrolls natively,
+      // and the click and popstate handlers above take the non-Lenis path.
+      console.warn("ScrollDirector: GSAP failed to load; scrolling natively.", error);
     });
 
     return () => {

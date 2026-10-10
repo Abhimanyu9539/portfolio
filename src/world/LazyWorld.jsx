@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { hasWebGL } from "./tier";
+import WorldBoundary from "./WorldBoundary";
 
 const World = lazy(() => import("./World"));
 
 /**
  * Mounts the world once the browser is idle after first paint, so the page's
  * text is readable before three.js is even downloaded. Without WebGL it never
- * mounts and the page's hairline grid is the whole background.
+ * mounts, and if it fails it unmounts: either way the page's hairline grid is
+ * the whole background.
  */
 export default function LazyWorld() {
   const [ready, setReady] = useState(false);
@@ -23,8 +25,10 @@ export default function LazyWorld() {
   }, []);
 
   return ready ? (
-    <Suspense fallback={null}>
-      <World />
-    </Suspense>
+    <WorldBoundary>
+      <Suspense fallback={null}>
+        <World />
+      </Suspense>
+    </WorldBoundary>
   ) : null;
 }

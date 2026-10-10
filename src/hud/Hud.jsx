@@ -46,17 +46,17 @@ export default function Hud() {
           <span className="hidden xl:inline"> / {site.role.toUpperCase()}</span>
         </a>
 
-        <div className="hidden flex-1 items-center justify-center gap-4 lg:flex">
+        <div className="flex flex-1 items-center justify-center gap-2.5 sm:gap-4">
           <span aria-hidden="true" className="flex gap-1">
             {segments(layer).map((state, i) => (
-              <i key={i} className={`block h-1 w-4 transition-colors duration-300 ${SEGMENT[state]}`} />
+              <i key={i} className={`block h-1 w-3 transition-colors duration-300 sm:w-4 ${SEGMENT[state]}`} />
             ))}
           </span>
-          <span className="label-mono text-dim">{readout(layer)}</span>
+          <span className="hidden label-mono text-dim lg:inline">{readout(layer)}</span>
+          <span className="label-mono text-dim lg:hidden">{layer}</span>
         </div>
-        <span className="flex-1 text-center label-mono text-dim lg:hidden">{layer}</span>
 
-        <ul className="hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-6 lg:flex">
           {links.map((link) => (
             <li key={link.id}>
               <a
@@ -98,14 +98,14 @@ export default function Hud() {
           aria-expanded={open}
           aria-controls="hud-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="text-fg md:hidden"
+          className="text-fg lg:hidden"
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
       </nav>
 
       {open && (
-        <ul id="hud-menu" className="max-h-[calc(100svh-3.5rem-1px)] overflow-y-auto border-t border-line px-4 pb-5 sm:px-6 md:hidden">
+        <ul id="hud-menu" className="max-h-[calc(100svh-3.5rem-1px)] overflow-y-auto border-t border-line px-4 pb-5 sm:px-6 lg:hidden">
           {sections
             .filter((s) => s.id !== "top")
             .map((s) => (
@@ -120,6 +120,21 @@ export default function Hud() {
                 </a>
               </li>
             ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                // The console hands focus back to whatever had it, and the menu item is about to go.
+                toggle.current?.focus();
+                worldStore.set({ consoleOpen: true });
+              }}
+              className="flex w-full items-baseline justify-between py-3 text-left text-fg"
+            >
+              Console
+              <span className="label-mono text-dim">ask anything</span>
+            </button>
+          </li>
           {site.resumeUrl && (
             <li>
               <a href={site.resumeUrl} download className="block py-3 text-signal">

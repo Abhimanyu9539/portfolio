@@ -9,6 +9,9 @@ import { isLowTier, neuronCount } from "./tier";
 import Network from "./Network";
 import Gates from "./Gates";
 
+/** Tailwind's lg: where the Output panel narrows and moves aside for the bars. */
+const WIDE = "(min-width: 1024px)";
+
 /** Eases the camera toward its place on the path. Under reduced motion it cuts instead of flying. */
 function Rig({ low, reduced }) {
   const camera = useThree((s) => s.camera);
@@ -38,12 +41,20 @@ function Rig({ low, reduced }) {
 export default function World() {
   const reduced = Boolean(useReducedMotion());
   const [low] = useState(() => isLowTier());
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
   const [hidden, setHidden] = useState(() => document.hidden);
 
   useEffect(() => {
     const sync = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia(WIDE);
+    const sync = () => setWide(query.matches);
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
   }, []);
 
   return (
@@ -57,7 +68,7 @@ export default function World() {
         <fog attach="fog" args={["#050705", 6, 24]} />
         <Rig low={low} reduced={reduced} />
         <Gates />
-        <Network count={neuronCount(low)} reduced={reduced} low={low} />
+        <Network count={neuronCount(low)} reduced={reduced} wide={wide} />
       </Canvas>
     </div>
   );

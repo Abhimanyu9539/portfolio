@@ -42,7 +42,7 @@ const OUT_SCALE = 0.5;
  * an attribute swap — the seven formations are uploaded once, and moving from
  * one layer to the next only re-points `aPosA`/`aPosB` at different buffers.
  */
-export default function Network({ count, reduced, low }) {
+export default function Network({ count, reduced, wide }) {
   const group = useRef(null);
   const camera = useThree((s) => s.camera);
 
@@ -176,9 +176,10 @@ export default function Network({ count, reduced, low }) {
     u.uAttn.value = near(station, SPECIAL.attn);
     u.uInfer.value = near(station, SPECIAL.infer);
     u.uOut.value = near(station, SPECIAL.out);
-    // At L6 the world steps right so the softmax bars clear the narrowed Output panel (desktop only).
-    group.current.position.x = low ? 0 : OUT_SHIFT * u.uOut.value;
-    const outScale = low ? 1 : 1 + (OUT_SCALE - 1) * u.uOut.value;
+    // At L6 the world steps right so the softmax bars clear the Output panel, which
+    // narrows and moves aside at the same lg breakpoint; below it the panel is centred.
+    group.current.position.x = wide ? OUT_SHIFT * u.uOut.value : 0;
+    const outScale = wide ? 1 + (OUT_SCALE - 1) * u.uOut.value : 1;
     group.current.scale.setScalar(outScale);
     u.uDim.value = 1 - 0.6 * near(station, SPECIAL.sys);
     lines.material.uniforms.uAlpha.value = u.uInfer.value * u.uFade.value;

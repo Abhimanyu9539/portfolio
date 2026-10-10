@@ -97,9 +97,11 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* The fixed header must not cover the heading an anchor lands on. */
+  /* The fixed header must not cover the heading an anchor lands on. The same
+     72px as HUD_OFFSET in src/fx/scroll.js, so a deep link, a click and Back
+     all land at the same height. */
   section[id] {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 4.5rem;
   }
 
   ::selection {
@@ -111,6 +113,12 @@
     outline: 2px solid var(--color-signal);
     outline-offset: 3px;
     border-radius: 2px;
+  }
+
+  /* Sections and anchors take focus only so the next Tab continues from
+     them; a ring round a whole section would be noise. */
+  [tabindex="-1"]:focus {
+    outline: none;
   }
 
   ::-webkit-scrollbar {

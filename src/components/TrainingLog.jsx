@@ -79,7 +79,7 @@ function Role({ job, index }) {
   const shipped = (job.shipped ?? []).map((id) => byId.get(id)).filter(Boolean);
 
   return (
-    <li ref={ref} id={roleAnchor(job)} className="relative scroll-mt-24 pl-8 md:pl-14">
+    <li ref={ref} id={roleAnchor(job)} className="relative scroll-mt-18 pl-8 md:pl-14">
       <span
         aria-hidden="true"
         className={`absolute top-7 left-[-4px] size-[9px] border transition-all duration-500 ${

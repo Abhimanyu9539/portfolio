@@ -96,12 +96,15 @@ export default function Console() {
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement;
+    const dialog = dialogRef.current;
     const lit = worldStore.get().scores;
     inputRef.current?.focus();
     return () => {
       clearTimeout(closeTimer.current);
       worldStore.set({ scores: lit });
-      opener?.focus?.({ preventScroll: true });
+      // Back where it came from — unless a jump has already moved focus to its target.
+      const here = document.activeElement;
+      if (!here || here === document.body || dialog?.contains(here)) opener?.focus?.({ preventScroll: true });
     };
   }, [open]);
 

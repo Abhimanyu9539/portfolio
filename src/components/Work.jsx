@@ -38,7 +38,7 @@ export default function Work() {
           <Fragment key={project.id}>
             {/* The search links here. A marker in normal flow, because a sticky
                 card's own position stops moving once it is pinned. */}
-            <div id={projectAnchor(project)} aria-hidden="true" className="scroll-mt-24" />
+            <div id={projectAnchor(project)} aria-hidden="true" className="scroll-mt-18" />
             <ProjectCard
               project={project}
               index={i}

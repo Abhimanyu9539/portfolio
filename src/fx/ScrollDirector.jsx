@@ -43,6 +43,9 @@ export default function ScrollDirector({ children }) {
       if (anchor && scrollToHash(anchor.getAttribute("href"))) event.preventDefault();
     };
     document.addEventListener("click", onClick);
+    // Back/Forward move between the sections the clicks above recorded.
+    const onPopState = () => scrollToHash(location.hash || "#top", { push: false });
+    window.addEventListener("popstate", onPopState);
 
     // GSAP is its own chunk: it keeps the main bundle inside budget, and nothing
     // needs it before the first frame.
@@ -123,6 +126,7 @@ export default function ScrollDirector({ children }) {
     return () => {
       cancelled = true;
       document.removeEventListener("click", onClick);
+      window.removeEventListener("popstate", onPopState);
       unsubscribe();
       teardown?.();
       document.documentElement.style.overflow = "";

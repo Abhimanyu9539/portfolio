@@ -67,6 +67,9 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    /* The boot and the console lock scrolling with overflow: hidden; keeping
+       the scrollbar's space reserved stops the page jumping sideways. */
+    scrollbar-gutter: stable;
   }
 
   /* Native smooth scroll only when Lenis is not driving. Running both makes

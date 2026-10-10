@@ -387,6 +387,12 @@
   .btn-primary:hover {
     background-color: color-mix(in srgb, var(--color-signal) 82%, white);
   }
+  /* The clip-path cuts off anything outside the box, the usual ring included,
+     so this one is drawn inside, dark on the lime. */
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--color-void);
+    outline-offset: -5px;
+  }
 
   .btn-ghost {
     display: inline-flex;

@@ -11,13 +11,17 @@ const FOCUSABLE = "a[href], button, input";
 
 const close = () => worldStore.set({ consoleOpen: false });
 
-/** Keeps Tab inside the dialog: wraps from the last focusable to the first and back. */
+/**
+ * Keeps Tab inside the dialog: wraps from the last focusable to the first and
+ * back. After a click on its text the dialog itself holds focus, and
+ * Shift+Tab from there would leave it too.
+ */
 function trapFocus(container, event) {
   const items = [...container.querySelectorAll(FOCUSABLE)];
   if (!items.length) return;
   const first = items[0];
   const last = items[items.length - 1];
-  if (event.shiftKey && document.activeElement === first) {
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === container)) {
     event.preventDefault();
     last.focus();
   } else if (!event.shiftKey && document.activeElement === last) {
@@ -194,12 +198,13 @@ export default function Console() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="console-title"
+            tabIndex={-1}
             onKeyDown={onKeyDown}
             initial={{ y: -12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -8, opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="panel w-full max-w-[44rem] bg-panel"
+            className="panel w-full max-w-[44rem] bg-panel outline-none"
           >
             <span aria-hidden="true" className="panel-ck" />
             <div className="flex items-center justify-between border-b border-line px-4 py-2.5 label-mono text-dim">

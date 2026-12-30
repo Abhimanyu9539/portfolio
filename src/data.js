@@ -1,9 +1,10 @@
 // Every fact here comes from the résumé, the current portfolio, or the two public demo projects on GitHub.
-// Where they differ, the résumé wins. The phone number on the résumé is left out on purpose.
+// Where they differ, the résumé wins.
 export const me = {
   name: 'Abhimanyu Dasarwar',
   roles: 'AI Engineer, ML Engineer and Data Scientist',
   lede: 'I build retrieval and agent systems that run in production, and the evaluation that keeps them honest. Over five years of experience, now at AM/NS India.',
+  phone: '+91 74994 12049',
   email: 'jobsforabhi1@gmail.com',
   linkedin: 'https://www.linkedin.com/in/abhimanyu-dasarwar/',
   github: 'https://github.com/Abhimanyu9539',
@@ -267,7 +268,6 @@ export const certificates = [
   { what: 'OpenCV Specialization', where: 'PyImageSearch University', when: 'Aug 2023 to Aug 2024' },
   { what: 'Deep Learning Specialization', where: 'Coursera', when: 'Jul 2020' },
 ];
-export const contactLinks = `<a href="${me.linkedin}">LinkedIn</a><a href="${me.github}">GitHub</a>`;
 
 // What each tool is, then what I did with it. The second line is left out where neither the résumé nor the projects say.
 export const facts = {

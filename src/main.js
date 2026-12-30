@@ -1,4 +1,4 @@
-import { me, projects, education, certificates, contactLinks } from './data.js';
+import { me, projects, education, certificates } from './data.js';
 import { questions } from './search.js';
 import { puzzles } from './net.js';
 import { themes, inksOf } from './theme.js';
@@ -7,6 +7,7 @@ import { askBox } from './ask.js';
 import { skillsHTML, skillsView } from './skills.js';
 import { demoHTML, mountDemos } from './demos.js';
 import { workHTML, workView } from './work.js';
+import { diagramHTML, mountDiagrams } from './diagrams.js';
 import { chip, tips } from './chip.js';
 import { github } from './logos.js';
 import { svg } from './glyphs.js';
@@ -19,6 +20,8 @@ const view = document.getElementById('view'),
   body = document.body,
   $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
+const phone = `<a href="tel:${me.phone.replaceAll(' ', '')}">${svg('phone')}${me.phone}</a>`;
+const mail = `<a href="mailto:${me.email}">${svg('mail')}${me.email}</a>`;
 const bar = ([name, to, say], from, cls) =>
   `<span>${name}</span><span class="track"><i class="${cls}" data-from="${from}" style="width:${to}%"></i></span><b>${say ?? ''}</b>`;
 const bars = (p) =>
@@ -30,12 +33,12 @@ const project = (
 ) => `<article class="proj" id="s-${p.id}"><div class="about"><p class="where">${p.where}</p><h3>${p.title}</h3>
     <div class="gain"><p class="big">${p.big}</p><p class="label">${p.label}</p>${p.figures ? `<dl class="nums">${p.figures.map(([n, t]) => `<div><dt>${n}</dt><dd>${t}</dd></div>`).join('')}</dl>` : `<div class="bars">${bars(p)}</div>`}</div>
     <p>${p.text}</p>${p.proof ? `<p>${p.proof}</p>` : ''}<div class="chips">${p.tech.map(chip).join('')}</div>
-    ${p.github || p.demo ? `<p class="go">${p.github ? `<a href="${p.github}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${github}"/></svg>${p.open ? 'Demo code' : 'Code'}</a>` : ''}${p.page ? `<a href="${p.page}">${svg('arrow')}Project page</a>` : ''}${p.demo ? `<a href="${p.demo}">${svg('play')}Demo video</a>` : ''}</p>` : ''}</div>${demoHTML(p.id)}</article>`;
+    ${p.github || p.demo ? `<p class="go">${p.github ? `<a href="${p.github}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${github}"/></svg>${p.open ? 'Demo code' : 'Code'}</a>` : ''}${p.page ? `<a href="${p.page}">${svg('arrow')}Project page</a>` : ''}${p.demo ? `<a href="${p.demo}">${svg('play')}Demo video</a>` : ''}</p>` : ''}</div><div class="show">${demoHTML(p.id)}${diagramHTML(p.id)}</div></article>`;
 
 view.innerHTML = `
 <header class="top"><strong>${me.name}</strong><nav>${['Ask', 'Projects', 'Experience', 'Skills', 'Contact'].map((s) => `<a href="#${s.toLowerCase()}">${s}</a>`).join('')}<button type="button" id="mode"></button></nav></header>
 <section class="hero" id="ask">
-  <div class="intro" data-quiet><h1>${me.name}</h1><p class="roles">${me.roles}</p><p class="lede">${me.lede}</p>${me.resume ? `<p class="go"><a href="${import.meta.env.BASE_URL}${me.resume}" download>${svg('page')}Download résumé</a></p>` : ''}
+  <div class="intro" data-quiet><h1>${me.name}</h1><p class="roles">${me.roles}</p><p class="reach">${phone}${mail}<a href="${me.linkedin}">${svg('linkedin')}LinkedIn</a></p><p class="lede">${me.lede}</p>${me.resume ? `<p class="go"><a href="${import.meta.env.BASE_URL}${me.resume}" download>${svg('page')}Download résumé</a></p>` : ''}
     <form id="form"><label for="q">Ask me about my work</label><p class="bar"><input id="q" type="text" autocomplete="off" placeholder="Type a question" enterkeyhint="search"><button type="submit">Ask</button></p></form>
     <p class="tries">${questions.map((f, i) => `<button type="button" data-q="${i}" aria-label="${f.q}">${f.chip}</button>`).join('')}</p>
     <div id="answer" aria-live="polite"></div></div>
@@ -50,7 +53,7 @@ view.innerHTML = `
 <section id="experience"><h2 data-quiet>Experience</h2>${workHTML}</section>
 <section id="skills"><div class="sk" id="s-skills">${skillsHTML}</div>
   <div class="cols two" id="s-education"><div data-quiet><h2>Education</h2>${education.map((e) => `<p class="cred">${svg('cap')}<span><b>${e.what}</b>${e.where}</span></p>`).join('')}</div><div data-quiet><h2>Certificates</h2>${certificates.map((c) => `<p class="cred">${svg('ribbon')}<span><b>${c.what}</b>${c.where}, ${c.when}</span></p>`).join('')}</div></div></section>
-<section id="contact"><canvas id="wash" aria-hidden="true"></canvas>${flatRobot('f2', '-2.025 -1.8 4.05 3.3')}<div id="s-contact"><h2>Hiring? Let’s talk.</h2><p class="mail"><a href="mailto:${me.email}">${me.email}</a></p><p class="links">${contactLinks}</p></div></section>`;
+<section id="contact"><canvas id="wash" aria-hidden="true"></canvas>${flatRobot('f2', '-2.025 -1.8 4.05 3.3')}<div id="s-contact"><h2>Hiring? Let’s talk.</h2><p class="reach big-reach">${phone}${mail}<a href="${me.linkedin}">${svg('linkedin')}LinkedIn</a><a href="${me.github}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${github}"/></svg>GitHub</a></p></div></section>`;
 
 // Light or dark follows the visitor's own setting until they press the button.
 const night = matchMedia('(prefers-color-scheme: dark)'),
@@ -64,6 +67,7 @@ const net = brain(view, themes[theme]),
   ball = skillsView(view, themes[theme]),
   repaint = [mountDemos(view, q), workView(view, q)];
 tips(view);
+mountDiagrams(view);
 
 // Blocks of text keep the background quiet. Measured once, then moved with the scroll.
 let blocks = [];

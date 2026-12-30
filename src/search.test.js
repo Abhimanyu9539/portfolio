@@ -18,7 +18,8 @@ describe('asking the robot', () => {
     ['how many years of experience', /Over five/],
     ['where did you study', /Diploma|B\.Tech/],
     ['aws certified', /AWS/],
-    ['are you available for hire', /Email/],
+    ['are you available for hire', /74994 12049.*jobsforabhi1/],
+    ['what is his phone number', /74994 12049/],
     ['kubernetes', /EKS/],
     ['vector databases', /Qdrant|Pinecone/],
   ])('answers "%s"', (question, answer) => {

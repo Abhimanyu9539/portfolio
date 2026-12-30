@@ -28,7 +28,7 @@ The tests fail if a tool is shown without an explanation, or if the page claims 
 
 ### Adding a résumé
 
-Put the PDF at `public/resume.pdf` and set `resume: 'resume.pdf'` in `src/data.js`. The download button appears only when that is set. Whatever is in the PDF, such as a phone number, becomes public.
+Put the PDF at `public/resume.pdf` and set `resume: 'resume.pdf'` in `src/data.js`. The download button appears only when that is set. Whatever is in the PDF becomes public.
 
 ## Where things live
 
@@ -42,14 +42,13 @@ Put the PDF at `public/resume.pdf` and set `resume: 'resume.pdf'` in `src/data.j
 | `src/tokens.js` | The background tokens that orbit the pointer |
 | `src/net.js`, `src/brain.js` | A small neural network written by hand, and the section where it learns |
 | `src/demos.js` | The step-by-step demo in each project |
+| `src/diagrams.js` | The architecture diagrams under the demos, from `src/assets/` |
 | `src/work.js` | The experience road and its moving pictures |
 | `src/skills.js`, `src/scenes.js`, `src/chip.js` | The cloud of tools, the picture for each skill, and the cards that explain a tool |
 | `src/ticker.js` | One clock for every moving picture. Only what is on screen is drawn |
 | `src/logos.js`, `src/glyphs.js` | Tool logos from Simple Icons (CC0), and the line icons |
 
 The Resolvr and Select AI demos show recorded runs of their public demo projects, on made-up data.
-
-`src/assets/` keeps two architecture diagrams that the page does not use at the moment.
 
 ## Light, dark and reduced motion
 

@@ -240,8 +240,8 @@ for (const c of certificates)
 add(
   'contact',
   'Contact',
-  `Email ${me.email}, or find me on LinkedIn and GitHub. Based in Surat, India.`,
-  'contact email hire roles available reach location where live based',
+  `Call ${me.phone}, email ${me.email}, or find me on LinkedIn and GitHub. Based in Surat, India.`,
+  'contact phone number mobile call email mail hire roles available reach location where live based',
   'contact',
 );
 export const passages = list;

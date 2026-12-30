@@ -22,6 +22,7 @@ export function tokenField(canvas, over, theme, { halo, guess, quiet, onRobot })
     h = 1,
     dust = [],
     flights = [],
+    sparks = [],
     last = 0,
     t = 0,
     spin = 0,
@@ -218,6 +219,24 @@ export function tokenField(canvas, over, theme, { halo, guess, quiet, onRobot })
       back.stroke();
     }
     // Words the search matched, on their way to the robot.
+    // A handful of tokens thrown in the air.
+    sparks = sparks.filter((p) => (p.t += dt) < p.long);
+    if (sparks.length) used = true;
+    for (const p of sparks) {
+      p.vy += 760 * dt;
+      p.vx *= 1 - 1.1 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.a += p.spin * dt;
+      const ux = Math.cos(p.a) * p.l,
+        uy = Math.sin(p.a) * p.l;
+      fore.beginPath();
+      fore.moveTo(p.x - ux, p.y - uy);
+      fore.lineTo(p.x + ux, p.y + uy);
+      fore.lineWidth = p.l * 0.85;
+      fore.strokeStyle = tint(p.v, Math.min(1, (p.long - p.t) * 2.4));
+      fore.stroke();
+    }
     flights = flights.filter((f) => (f.t += dt) < f.long);
     if (flights.length) used = true;
     for (const f of flights) {
@@ -271,6 +290,25 @@ export function tokenField(canvas, over, theme, { halo, guess, quiet, onRobot })
       theme = th;
       tint = tinter(theme.tokens);
       if (calm.matches) draw(0);
+    },
+    burst(x, y) {
+      if (calm.matches) return;
+      for (let i = 0; i < 46; i++) {
+        const a = Math.random() * Math.PI * 2,
+          v = 120 + Math.random() * 430;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 260,
+          a,
+          spin: (Math.random() - 0.5) * 16,
+          l: 4 + Math.random() * 5,
+          v: Math.random() * 2 - 1,
+          t: 0,
+          long: 1.1 + Math.random() * 0.7,
+        });
+      }
     },
     // Sends nearby tokens, and the words that matched, into the robot.
     feed(point, matched) {

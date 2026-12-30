@@ -850,104 +850,127 @@ h1 {
   gap: 14px;
 }
 .arch {
-  display: grid;
-  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
-  gap: 20px;
-  align-items: center;
-  padding: 12px;
-  border: 0;
+  margin: 0;
+  padding: 12px 12px 16px;
   border-radius: 26px;
   background: var(--card);
-  text-align: left;
-  font-size: 15px;
-  line-height: 1.45;
+}
+.arch button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+  cursor: zoom-in;
 }
 .arch img {
   width: 100%;
   height: auto;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--line);
+  transition: transform 0.5s cubic-bezier(0.22, 0.9, 0.28, 1);
 }
-.arch span {
-  display: grid;
-  gap: 4px;
+.arch button:hover img {
+  transform: scale(1.025);
+}
+.arch .ic {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  border-radius: 50%;
+  background: #17181c;
+  color: #fff;
+}
+.arch figcaption {
+  padding: 12px 8px 0;
   color: var(--soft);
-  padding-right: 8px;
+  font-size: 15px;
+  line-height: 1.45;
 }
 .arch b {
-  font-size: 17px;
-  font-weight: 600;
   color: var(--ink);
-}
-.arch em {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 4px;
-  font-style: normal;
   font-weight: 600;
-  color: var(--accent);
-}
-.arch em .ic {
-  width: 17px;
-  height: 17px;
-}
-.arch:hover em {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  margin-right: 8px;
 }
 dialog#arch {
-  width: min(1500px, 100vw - 24px);
+  width: 100vw;
+  height: 100dvh;
   max-width: none;
-  max-height: calc(100dvh - 24px);
+  max-height: none;
   padding: 0;
   border: 0;
-  border-radius: 24px;
-  background: var(--card);
-  color: var(--ink);
+  background: none;
   overflow: hidden;
 }
 dialog#arch[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  place-items: center;
 }
 dialog#arch::backdrop {
-  background: rgb(10 8 20 / 0.62);
+  background: rgb(14 10 24 / 0.72);
+  backdrop-filter: blur(9px);
+  animation: dim 0.35s both;
 }
-#arch .head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 8px 8px 22px;
+dialog#arch.going::backdrop {
+  animation: dim 0.3s reverse both;
 }
-#arch .head b {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
 }
-#arch button {
+.popup {
+  position: relative;
+  width: min(94vw, 1500px, (100dvh - 96px) * var(--shape));
+  aspect-ratio: var(--shape);
+}
+.full {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.full.close-up {
+  overflow: auto;
+}
+.full img {
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+.close-up img {
+  width: max(200%, 1100px);
+  max-width: none;
+  cursor: zoom-out;
+}
+.popup > button {
+  position: absolute;
+  top: -20px;
+  right: -14px;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--bubble);
-  flex: none;
-}
-#arch .full {
-  overflow: auto;
-  overscroll-behavior: contain;
   background: #fff;
+  color: #17181c;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.35);
+  transition: transform 0.25s;
 }
-#arch .full img {
-  display: block;
-  width: 100%;
-  min-width: 960px;
-  height: auto;
+.popup > button:hover {
+  transform: rotate(90deg);
+}
+.going .popup > button {
+  opacity: 0;
 }
 
 /* Resolvr and Select AI: what is known on the left, what is happening on the right */
@@ -2053,11 +2076,12 @@ mark {
 }
 
 #contact {
-  min-height: 66vh;
+  min-height: max(660px, 88vh);
   display: grid;
   align-content: center;
   overflow: clip;
 }
+/* The flat robot only stands in where 3D cannot run */
 #contact .flat {
   position: absolute;
   right: max(20px, calc((100vw - 1240px) / 2), 5vw);
@@ -2065,6 +2089,10 @@ mark {
   width: min(36vw, 460px);
   height: auto;
   overflow: hidden;
+  display: none;
+}
+.no-bot #contact .flat {
+  display: block;
 }
 #wash {
   position: absolute;
@@ -2072,8 +2100,13 @@ mark {
   width: 100%;
   height: 100%;
 }
-#contact div {
+#s-contact {
   position: relative;
+  pointer-events: none;
+}
+#s-contact > * {
+  width: fit-content;
+  pointer-events: auto;
 }
 #contact h2 {
   font-size: clamp(44px, 6vw, 84px);
@@ -2089,6 +2122,102 @@ mark {
 .big-reach svg {
   width: 24px;
   height: 24px;
+}
+.meet {
+  position: absolute;
+  right: max(0px, (100vw - 1480px) / 2);
+  bottom: 0;
+  width: min(66vw, 980px);
+  height: min(100%, 640px);
+  pointer-events: none;
+}
+.meet #robot {
+  height: 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.five {
+  position: absolute;
+  left: 42%;
+  bottom: 0;
+  width: 32%;
+  height: 84%;
+  padding: 0;
+  border: 0;
+  border-radius: 40px 40px 0 0;
+  background: none;
+  pointer-events: auto;
+}
+.meet:not(.on) .five {
+  display: none;
+}
+.bubble {
+  position: absolute;
+  z-index: 1;
+  right: 62%;
+  top: 7%;
+  width: max-content;
+  max-width: 250px;
+  padding: 14px 20px;
+  border-radius: 24px 24px 6px 24px;
+  background: var(--box);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 16px 40px -14px var(--shade);
+  opacity: 0;
+  transform-origin: 100% 100%;
+}
+.bubble.on {
+  opacity: 1;
+  animation: say 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.bubble span {
+  animation: word 0.18s calc(0.16s + var(--i) * 0.09s) both;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(16px);
+  }
+}
+.ripple {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  animation: gone 0.9s linear both;
+}
+.ripple::before,
+.ripple::after {
+  content: '';
+  position: absolute;
+  inset: -120px;
+  border: 5px solid #fff;
+  box-shadow:
+    0 0 0 2.5px rgb(40 104 240 / 0.7),
+    inset 0 0 0 2.5px rgb(40 104 240 / 0.7);
+  border-radius: 50%;
+  animation: ring 0.75s ease-out both;
+}
+.ripple::after {
+  animation-delay: 0.12s;
+}
+@keyframes ring {
+  from {
+    opacity: 0.95;
+    transform: scale(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes gone {
+  to {
+    visibility: hidden;
+  }
 }
 
 /* A demo squeezed into a phone */
@@ -2219,12 +2348,47 @@ mark {
     flex: none;
   }
   #contact {
+    min-height: 0;
     align-content: start;
+    padding-bottom: 0;
+  }
+  .no-bot #contact {
     padding-bottom: min(74vw, 360px);
   }
   #contact .flat {
     width: min(70vw, 330px);
     right: 10px;
+  }
+  .meet {
+    position: relative;
+    order: 1;
+    right: auto;
+    margin-inline: calc(-1 * max(20px, 5vw));
+    width: auto;
+    height: min(118vw, 560px);
+    margin-top: 12px;
+  }
+  .no-bot .meet {
+    display: none;
+  }
+  .meet #robot {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(100% - 70px);
+  }
+  .bubble {
+    right: auto;
+    left: max(20px, 5vw);
+    top: 14px;
+    max-width: 62%;
+    font-size: 17px;
+    border-radius: 24px 24px 24px 6px;
+    transform-origin: 20% 100%;
+  }
+  .five {
+    left: 30%;
+    width: 40%;
+    height: 70%;
   }
   .cloud {
     position: static;
@@ -2237,13 +2401,8 @@ mark {
   }
 }
 @media (max-width: 639px) {
-  .arch {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px 12px 18px;
-  }
-  .arch span {
-    padding-inline: 6px;
+  .popup > button {
+    right: -6px;
   }
   .reach {
     gap: 0 20px;

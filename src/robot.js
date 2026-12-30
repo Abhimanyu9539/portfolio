@@ -63,6 +63,27 @@ function softBox(a, b, d, e, n = 72) {
   g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
   return g;
 }
+// How the robot stands and what it does with its arms, for the meeting at the end of the page.
+// Each arm: how far out, how far forward, the elbow out, the elbow forward, the wrist, and the grip of thumb-side finger and the others.
+// The angles are in degrees. "left" and "right" are as you see them.
+const REST = [9, 0, 7, 0, 0, 0.35, 0.35];
+const poses = {
+  rest: {},
+  wave: { right: [104, 0, 66, 0, 0, 0, 0], tilt: 0.1 },
+  point: { left: [80, -14, 8, -4, 0, 0, 1], look: [-0.95, 0.05], tilt: -0.05 },
+  up: { right: [112, -8, 58, 0, 0, 0, 1], look: [0.1, -0.7] },
+  call: { right: [134, -6, 74, -8, 8, 0.75, 0.75], tilt: -0.17, happy: true },
+  mail: { right: [26, -30, 114, -6, 0, 0.1, 0.1], look: [0.55, 0.25], tilt: 0.06 },
+  open: { left: [46, -22, 78, -8, 0, 0, 0], right: [16, -40, 104, -8, 0, 0, 0], happy: true },
+  code: {
+    left: [8, -46, -8, -62, 0, 0.3, 0.3],
+    right: [8, -46, -8, -62, 0, 0.3, 0.3],
+    look: [0, 0.35],
+    near: 0.5,
+  },
+  knock: { right: [-4, -66, -14, -78, 0, 1, 1], look: [0, 0], near: 1.5, tilt: 0.08 },
+  five: { right: [78, -40, 88, -10, 0, 0, 0], near: 0.4, happy: true },
+};
 const front = (x, y, a, b, d, e) =>
   d * Math.max(0, 1 - Math.abs(x / a) ** (2 / e) - Math.abs(y / b) ** (2 / e)) ** (e / 2);
 
@@ -213,11 +234,71 @@ export async function robot(canvas, mode, face) {
       0,
     ).rotation.x = Math.PI / 2;
   add(body, softBox(1.22, 1.75, 0.78, 0.74), M.shell, 0, -2.24, 0);
+  const plain = new T.Group(),
+    lively = new T.Group();
+  lively.visible = false;
+  body.add(plain, lively);
   for (const s of [-1, 1]) {
     add(body, new T.SphereGeometry(0.4, 36, 24), M.joint, s * 1.33, -1.24, 0);
-    const arm = add(body, new T.CapsuleGeometry(0.33, 2.6, 12, 32), M.shell, s * 1.7, -2.74, 0.02);
+    const arm = add(plain, new T.CapsuleGeometry(0.33, 2.6, 12, 32), M.shell, s * 1.7, -2.74, 0.02);
     arm.rotation.z = s * 0.12;
   }
+  // Arms with elbows, wrists and hands. They take over from the plain ones when the robot meets the visitor.
+  const arms = [-1, 1].map((s) => {
+    const shoulder = new T.Group(),
+      elbow = new T.Group(),
+      wrist = new T.Group();
+    shoulder.position.set(s * 1.36, -1.24, 0);
+    elbow.position.y = -1.02;
+    wrist.position.y = -1;
+    shoulder.add(elbow);
+    elbow.add(wrist);
+    lively.add(shoulder);
+    add(shoulder, new T.CapsuleGeometry(0.27, 0.42, 12, 32), M.shell, 0, -0.56, 0);
+    add(elbow, new T.SphereGeometry(0.25, 32, 20), M.joint);
+    add(elbow, new T.CapsuleGeometry(0.255, 0.36, 12, 32), M.shell, 0, -0.52, 0);
+    add(wrist, new T.CylinderGeometry(0.15, 0.17, 0.2, 28), M.joint, 0, 0.02, 0);
+    add(wrist, softBox(0.25, 0.24, 0.15, 0.72, 28), M.shell, 0, -0.28, 0);
+    const fingers = [-0.155, 0, 0.155].map((x) => {
+      const f = new T.Group();
+      f.position.set(x, -0.44, 0);
+      add(f, new T.CapsuleGeometry(0.066, 0.2, 8, 20), M.shell, 0, -0.13, 0);
+      wrist.add(f);
+      return f;
+    });
+    const thumb = new T.Group();
+    thumb.position.set(-s * 0.22, -0.2, 0.03);
+    thumb.rotation.z = -s * 0.85;
+    add(thumb, new T.CapsuleGeometry(0.066, 0.16, 8, 20), M.shell, 0, -0.13, 0);
+    wrist.add(thumb);
+    return { s, shoulder, elbow, wrist, fingers, now: [...REST] };
+  });
+  // What it holds: a phone, and a letter that really flies off.
+  const phone = new T.Group();
+  add(phone, softBox(0.2, 0.42, 0.055, 0.3, 28), M.visor);
+  add(phone, new T.PlaneGeometry(0.31, 0.66), M.right, 0, 0, 0.058);
+  phone.position.set(0, -0.42, 0.19);
+  arms[1].wrist.add(phone);
+  const letter = new T.Group();
+  add(letter, new T.BoxGeometry(0.92, 0.6, 0.05), M.shell);
+  for (const s of [-1, 1]) {
+    const fold = add(letter, new T.CapsuleGeometry(0.014, 0.52, 4, 10), M.left, s * 0.225, 0.13, 0.032);
+    fold.rotation.z = s * 1.02;
+  }
+  all.add(letter);
+  // Eyes for reading code: < and >
+  const code = [-1, 1].map((s) => {
+    const g = new T.Group();
+    for (const k of [-1, 1]) {
+      const m = add(g, new T.CapsuleGeometry(0.034, 0.17, 6, 14), M.eye, 0, k * 0.075, 0);
+      m.rotation.z = s * k * 0.72;
+      m.scale.z = 0.4;
+    }
+    g.userData.x = s * 0.3;
+    g.visible = false;
+    head.add(g);
+    return g;
+  });
   const cz = front(0, 0.9, 1.22, 1.75, 0.78, 0.74),
     chest = new T.Group();
   chest.position.set(0, -1.34, cz + 0.01);
@@ -279,7 +360,19 @@ export async function robot(canvas, mode, face) {
     thinking = 0,
     talk = 0,
     glad = 0,
-    active = -1e9;
+    active = -1e9,
+    meeting = false,
+    side = 0,
+    pose = poses.rest,
+    since = 0,
+    rise = 0,
+    fall = 0,
+    tilt = 0,
+    near = 0,
+    wink = 0,
+    flight = -1,
+    knocks = 0,
+    onKnock = null;
   function layout() {
     const r = canvas.getBoundingClientRect();
     w = r.width;
@@ -287,9 +380,11 @@ export async function robot(canvas, mode, face) {
     gl.setPixelRatio(Math.min(devicePixelRatio, 2));
     gl.setSize(w, h, false);
     camera.aspect = w / h;
-    const fit = Math.max(1, 0.86 / camera.aspect);
-    camera.position.set(0, 0.05, 10.2 * fit);
-    camera.lookAt(0, -0.42, 0);
+    // At the end of the page it needs room for its arms, and on a wide screen it stands to the right.
+    const fit = Math.max(1, (meeting ? 1.36 : 0.86) / camera.aspect);
+    side = meeting && camera.aspect > 1.4 ? -(camera.aspect - 1.36) * 2.4 : 0;
+    camera.position.set(side, meeting ? 0.16 : 0.05, (meeting ? 10.6 : 10.2) * fit);
+    camera.lookAt(side, meeting ? -0.34 : -0.42, 0);
     camera.updateProjectionMatrix();
   }
   const at = (m, x, y, out = 0.012) => {
@@ -299,8 +394,9 @@ export async function robot(canvas, mode, face) {
   function draw(dt) {
     t += dt;
     const idle = performance.now() - active > 3500,
-      wantX = idle && !thinking ? Math.sin(t * 0.5) * 0.35 : aimX,
-      wantY = idle && !thinking ? Math.sin(t * 0.37) * 0.12 : aimY;
+      posed = meeting && pose.look && (idle || pose !== poses.point),
+      wantX = posed ? pose.look[0] : idle && !thinking ? Math.sin(t * 0.5) * 0.35 : aimX,
+      wantY = posed ? pose.look[1] : idle && !thinking ? Math.sin(t * 0.37) * 0.12 : aimY;
     const lookX = thinking ? 0.34 : wantX,
       lookY = thinking ? -0.42 : wantY;
     gx = damp(gx, lookX, 11, dt);
@@ -311,21 +407,28 @@ export async function robot(canvas, mode, face) {
     head.position.set(yaw * 0.1, 0.72 + Math.sin(t * 1.3) * 0.028, 0);
     body.rotation.set(0, yaw * 0.2, 0);
     all.position.y = Math.sin(t * 1.3 - 0.6) * 0.035;
+    if (meeting) gesture(dt);
     mast.rotation.z = -0.12 + Math.sin(t * 2.1) * 0.03 - yaw * 0.12;
     if ((blink -= dt) < 0) blink = 2 + Math.random() * 3.2;
     const shut = blink < 0.13 ? 0.08 : 1;
     lid = damp(lid, shut, 40, dt);
     glad = Math.max(0, glad - dt);
     talk = Math.max(0, talk - dt);
-    const joy = glad > 0;
+    wink = Math.max(0, wink - dt);
+    const reading = meeting && pose === poses.code,
+      joy = !reading && (glad > 0 || (meeting && !!pose.happy));
+    code.forEach((m) => {
+      m.visible = reading;
+      at(m, m.userData.x + gx * 0.16, 0.08 - gy * 0.13);
+    });
     eyes.forEach((e, i) => {
-      e.visible = !joy;
+      e.visible = !joy && !reading && !(i === 1 && wink > 0);
       const beat = thinking ? 0.45 + 0.4 * Math.sin(t * 9 + i * Math.PI) : 1;
       at(e, e.userData.x + gx * 0.16, 0.09 - gy * 0.13);
       e.scale.y = Math.max(0.08, lid * beat);
     });
-    smile.forEach((m) => {
-      m.visible = joy;
+    smile.forEach((m, i) => {
+      m.visible = joy || (i === 1 && wink > 0 && !reading);
       at(m, m.userData.x + gx * 0.16, 0.05 - gy * 0.13);
     });
     glows.forEach((m) => {
@@ -338,6 +441,83 @@ export async function robot(canvas, mode, face) {
     tip.scale.setScalar(thinking ? 1.1 + 0.35 * Math.sin(t * 12) : 1);
     tex.needsUpdate = true;
     gl.render(scene, camera);
+  }
+  // Moves the arms towards the pose, with a little life on top: waving, typing, knocking.
+  const hand = new T.Vector3();
+  function gesture(dt) {
+    since += dt;
+    const d = calm.matches ? 1 : 0,
+      ease = (a, b, k) => (d ? b : damp(a, b, k, dt)),
+      beat = d ? 0 : Math.sin(since * 9.5);
+    // It comes up from below with a small bounce.
+    if (d) rise = 0;
+    else {
+      fall += (-rise * 62 - fall * 9.4) * dt;
+      rise += fall * dt;
+    }
+    tilt = ease(tilt, (pose.tilt ?? 0) + (pose === poses.wave ? beat * 0.035 : 0), 7);
+    near = ease(near, pose.near ?? 0, 5);
+    all.position.y += rise - near * 0.12;
+    all.position.z = near;
+    head.rotation.z += tilt;
+    let tap = 0;
+    if (pose === poses.knock && since > 0.75) {
+      const n = (since - 0.75) / 0.27,
+        k = Math.floor(n);
+      if (k < 3) tap = Math.sin((n - k) * Math.PI);
+      if (k < 3 && k + 1 > knocks && n - k > 0.5) {
+        knocks = k + 1;
+        arms[1].wrist.localToWorld(hand.set(0, -0.42, 0)).project(camera);
+        const r = canvas.getBoundingClientRect();
+        onKnock?.(r.left + ((hand.x + 1) / 2) * r.width, r.top + ((1 - hand.y) / 2) * r.height);
+      }
+    }
+    for (const a of arms) {
+      const goal = [...(pose[a.s < 0 ? 'left' : 'right'] ?? REST)];
+      if (pose === poses.wave && a.s > 0) {
+        goal[2] += beat * 17;
+        goal[4] += Math.sin(since * 9.5 - 0.7) * 14;
+      }
+      if (pose === poses.code && !d) {
+        goal[3] += Math.sin(since * 17 + a.s * 1.4) * 7;
+        goal[5] = 0.3 + 0.3 * Math.sin(since * 21 + a.s);
+        goal[6] = 0.3 + 0.3 * Math.sin(since * 26 + a.s * 2);
+      }
+      if (pose === poses.open) goal[0] += beat * 1.5;
+      if (pose === poses.point && a.s < 0) goal[0] += Math.sin(since * 5) * 3;
+      if (pose === poses.five && a.s > 0) goal[1] -= Math.max(0, Math.sin(Math.min(since, 0.9) * 3.5)) * 22;
+      a.now = a.now.map((v, i) => ease(v, goal[i], pose === poses.wave || pose === poses.code ? 13 : 9));
+      const [out, fore, bend, reach, turn, first, rest] = a.now,
+        D = Math.PI / 180;
+      a.shoulder.rotation.set(fore * D, 0, a.s * out * D);
+      a.elbow.rotation.set(reach * D + (a.s > 0 ? tap * 0.42 : 0), 0, a.s * bend * D);
+      a.wrist.rotation.set(0, 0, a.s * turn * D);
+      a.fingers.forEach((f, i) => {
+        const inner = a.s < 0 ? 2 - i : i;
+        f.rotation.x = -(inner === 0 ? first : rest) * 1.9;
+      });
+    }
+    const calling = pose === poses.call ? 1 : 0;
+    phone.scale.setScalar(Math.max(0.001, ease(phone.scale.x, calling, 12)));
+    phone.visible = phone.scale.x > 0.02;
+    // The letter sits on the open hand until it is sent.
+    const held = pose === poses.mail ? 1 : 0;
+    if (flight >= 0) flight = flight > 1 ? -1 : flight + dt / 0.95;
+    if (flight < 0) {
+      letter.scale.setScalar(Math.max(0.001, ease(letter.scale.x, held, 11)));
+      all.updateMatrixWorld();
+      arms[1].wrist.getWorldPosition(hand);
+      all.worldToLocal(hand);
+      letter.position.set(hand.x + 0.06, hand.y + 1.02 + Math.sin(since * 3.4) * 0.05, hand.z + 0.12);
+      letter.rotation.set(-0.1, Math.sin(since * 1.7) * 0.2, 0.06);
+    } else {
+      letter.position.x -= dt * (2 + flight * 11);
+      letter.position.y += dt * (3.4 - flight * 2.2);
+      letter.position.z += dt * 2.4;
+      letter.rotation.z += dt * 2.2;
+      letter.rotation.y -= dt * 3;
+    }
+    letter.visible = letter.scale.x > 0.02;
   }
   function frame(now) {
     raf = 0;
@@ -385,6 +565,41 @@ export async function robot(canvas, mode, face) {
     },
     think(on) {
       thinking = on ? 1 : 0;
+    },
+    // Moves house: to the end of the page to meet the visitor, or back to the top.
+    host(place, meets) {
+      if (canvas.parentElement === place) return;
+      place.append(canvas);
+      meeting = meets;
+      plain.visible = !meets;
+      lively.visible = meets;
+      pose = poses.rest;
+      letter.visible = phone.visible = false;
+      letter.scale.setScalar(0.001);
+      phone.scale.setScalar(0.001);
+      flight = -1;
+      near = tilt = 0;
+      all.position.set(0, 0, 0);
+      for (const a of arms) a.now = [...REST];
+      rise = meets && !calm.matches ? -4.6 : 0;
+      fall = 0;
+      layout();
+      draw(0);
+      go();
+    },
+    // Strikes a pose. "winks" adds a wink, and knocking reports where it hits the glass.
+    pose(name, { winks = false, hit = null } = {}) {
+      pose = poses[name] ?? poses.rest;
+      since = knocks = 0;
+      onKnock = hit;
+      if (winks) wink = 0.55;
+      if (calm.matches && meeting) draw(0);
+    },
+    speak(seconds) {
+      if (!calm.matches) talk = seconds;
+    },
+    send() {
+      if (pose === poses.mail && !calm.matches) flight = 0;
     },
     answer() {
       if (calm.matches) return;

@@ -12,6 +12,7 @@ import { puzzles } from './net.js';
 import { github } from './logos.js';
 import { svg } from './glyphs.js';
 import { tokenField } from './tokens.js';
+import { meet, meetHTML } from './meet.js';
 import { flatRobot, watchful } from './flat.js';
 import { calm } from './ticker.js';
 
@@ -52,7 +53,7 @@ view.innerHTML = `
 <section id="experience"><h2 data-quiet>Experience</h2>${workHTML}</section>
 <section id="skills"><div class="sk" id="s-skills">${skillsHTML}</div>
   <div class="cols two" id="s-education"><div data-quiet><h2>Education</h2>${education.map((e) => `<p class="cred">${svg('cap')}<span><b>${e.what}</b>${e.where}</span></p>`).join('')}</div><div data-quiet><h2>Certificates</h2>${certificates.map((c) => `<p class="cred">${svg('ribbon')}<span><b>${c.what}</b>${c.where}, ${c.when}</span></p>`).join('')}</div></div></section>
-<section id="contact"><canvas id="wash" aria-hidden="true"></canvas>${flatRobot('f2', '-2.025 -1.8 4.05 3.3')}<div id="s-contact"><h2>Hiring? Let’s talk.</h2><p class="reach big-reach">${phone}${mail}<a href="${me.linkedin}">${svg('linkedin')}LinkedIn</a><a href="${me.github}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${github}"/></svg>GitHub</a></p></div></section>`;
+<section id="contact"><canvas id="wash" aria-hidden="true"></canvas>${flatRobot('f2', '-2.025 -1.8 4.05 3.3')}${meetHTML}<div id="s-contact"><h2>Hiring? Let’s talk.</h2><p class="reach big-reach">${phone}${mail}<a href="${me.linkedin}">${svg('linkedin')}LinkedIn</a><a href="${me.github}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${github}"/></svg>GitHub</a></p></div></section>`;
 
 // Light or dark follows the visitor's own setting until they press the button.
 const night = matchMedia('(prefers-color-scheme: dark)'),
@@ -101,6 +102,8 @@ const onRobot = (x, y) => {
   return x > b.left + b.width * 0.06 && x < b.right && y > b.top && y < b.bottom;
 };
 const field = tokenField($('#field'), $('#front'), themes[theme], { halo, guess: net.guess, quiet, onRobot });
+
+const end = meet(view, { robot: () => bot, burst: field.burst, home: $('.bot') });
 
 askBox(view, {
   thinking(words) {
@@ -211,6 +214,7 @@ try {
   bot = await robot($('#robot'), theme, net.face);
   bot.paintWith(theme);
   body.classList.add('bot-on');
+  end.ready();
 } catch (e) {
   console.warn('The robot could not start.', e);
   body.classList.add('no-bot');

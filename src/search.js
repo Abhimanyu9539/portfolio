@@ -271,7 +271,7 @@ const surface = new Map(),
         surface.set(s, SHOWN[w] ?? spelled.get(w) ?? w);
     }
     for (const s of t) tf.set(s, (tf.get(s) ?? 0) + 1);
-    return { tf, n: t.length };
+    return { tf, n: t.length, shown: new Set(tokens(p.text)) };
   });
 const df = new Map();
 for (const d of docs) for (const t of d.tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
@@ -300,7 +300,8 @@ export function search(question) {
       for (const [t, w] of weight) {
         const f = d.tf.get(t);
         if (!f) continue;
-        score += (w * idf.get(t) * (f * 2.2)) / (f + 1.2 * (0.25 + (0.75 * d.n) / mean));
+        const said = d.shown.has(t) ? 1.15 : 1; // a word the visitor will read counts a little more than a hidden hint
+        score += (said * (w * idf.get(t) * (f * 2.2))) / (f + 1.2 * (0.25 + (0.75 * d.n) / mean));
         matched.push(t);
       }
       return { ...list[i], i, score: score * list[i].weight, matched };

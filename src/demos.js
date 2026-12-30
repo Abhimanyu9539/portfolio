@@ -121,7 +121,7 @@ export const demo = {
     steps: ['Check', 'Route', 'Search', 'Draft', 'Fact check', 'Send'],
     hold: [2600, 2600, 2600, 3000, 2600, 0],
     note: 'A recorded ticket. The customer and order are made up.',
-    html: `<div class="ticket"><div class="letter"><b>Refund not received after return</b><p>I returned my AirPure 300 purifier (order #48213) on 21 November and the pickup was confirmed, but the ₹6,499 refund still hasn’t reached my card.</p><i class="scan"></i></div>
+    html: `<div class="ticket"><div class="letter"><b>Refund not received after return</b><p>I returned my air purifier (order #48213) on 21 November and the pickup was confirmed, but the ₹6,499 refund still hasn’t reached my card.</p><i class="scan"></i></div>
         <div class="went"><span>Returns</span><span class="track"><i style="width:76%"></i></span><b>76%</b><span>Billing</span><span class="track"><i class="second" style="width:24%"></i></span><b>24%</b></div>
         <ol class="cited">${cited.map(([t, s], i) => `<li style="--i:${i}"><sup>${i + 1}</sup>${t}, §${s}</li>`).join('')}</ol></div>
       <div class="work"><div class="pane" data-on="0"><p class="cap">Any private details?</p>${ticks(['No card number', 'No Aadhaar', 'No PAN', 'No email', 'No phone'])}<p class="soft">Anything found is hidden before a model reads the text.</p></div>
@@ -523,8 +523,8 @@ export function mountDemos(root, q) {
     paint.push(() => move?.(at));
     if (!calm.matches)
       new IntersectionObserver(
-        ([e]) => {
-          if (e.isIntersecting && !played) {
+        (all) => {
+          if (all.at(-1).isIntersecting && !played) {
             played = true;
             run(0);
           }

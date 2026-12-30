@@ -40,7 +40,8 @@ Put the PDF at `public/resume.pdf` and set `resume: 'resume.pdf'` in `src/data.j
 | `src/ask.js`, `src/search.js` | The question box. BM25 search over the page's own text, in the browser. Nothing is generated |
 | `src/robot.js`, `src/face.js`, `src/flat.js` | The 3D robot with its gestures and moods, its face, and the flat drawing that stands in until it loads or where 3D cannot run |
 | `src/tokens.js` | The background tokens that orbit the pointer |
-| `src/net.js`, `src/brain.js` | A small neural network written by hand. It learns live and picks the background's colours |
+| `src/attention.js`, `src/attend.js` | Self-attention computed on one sentence, softmax(Q·Kᵀ) in two layers with three heads, and the section that shows it. The vectors are set by hand |
+| `src/net.js`, `src/brain.js` | A tiny neural network that picks the colours of the background and the light on the robot's chest |
 | `src/demos.js` | The step-by-step demo in each project |
 | `src/diagrams.js` | The architecture diagrams under the demos, from `src/assets/`, and the popup they open in |
 | `src/meet.js` | The end of the page: the robot comes down, waves, and reacts to each way of getting in touch |

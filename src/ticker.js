@@ -12,8 +12,9 @@ function tick(now) {
 }
 export function whileSeen(el, draw, room = '80px') {
   new IntersectionObserver(
-    ([e]) => {
-      if (e.isIntersecting) {
+    (all) => {
+      // Several changes can arrive together on a busy phone. The last one is the current state.
+      if (all.at(-1).isIntersecting) {
         on.set(el, draw);
         draw(0);
         if (!raf && !calm.matches) raf = requestAnimationFrame(tick);

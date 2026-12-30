@@ -111,12 +111,12 @@ export function meet(root, { robot, burst, home }) {
   });
 
   // It leaves the top of the page when the visitor gets here, and is back there before they are.
-  new IntersectionObserver(([e]) => (e.isIntersecting ? arrive() : leave()), {
+  new IntersectionObserver((all) => (all.at(-1).isIntersecting ? arrive() : leave()), {
     rootMargin: '0px 0px -22%',
   }).observe(place);
   new IntersectionObserver(
-    ([e]) => {
-      if (!e.isIntersecting) return;
+    (all) => {
+      if (!all.at(-1).isIntersecting) return;
       leave();
       robot()?.host(home, false);
       place.classList.remove('on');

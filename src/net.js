@@ -103,35 +103,15 @@ export class Net {
   }
 }
 
-// Points to tell apart, all inside a circle of radius 1. c is the colour: 0 or 1.
-export const puzzles = {
-  Spiral: (rnd, n) =>
-    Array.from({ length: n }, (_, i) => {
-      const c = i % 2,
-        t = Math.sqrt((i + 1) / n),
-        a = t * Math.PI * 2 * 1.15 + c * Math.PI;
-      return {
-        x: t * 0.92 * Math.cos(a) + (rnd() - 0.5) * 0.07,
-        y: t * 0.92 * Math.sin(a) + (rnd() - 0.5) * 0.07,
-        c,
-      };
-    }),
-  Rings: (rnd, n) =>
-    Array.from({ length: n }, (_, i) => {
-      const c = i % 2,
-        r = c ? 0.12 + rnd() * 0.3 : 0.62 + rnd() * 0.28,
-        a = rnd() * Math.PI * 2;
-      return { x: r * Math.cos(a), y: r * Math.sin(a), c };
-    }),
-  Moons: (rnd, n) =>
-    Array.from({ length: n }, (_, i) => {
-      const c = i % 2,
-        a = rnd() * Math.PI,
-        s = c ? 1 : -1;
-      return {
-        x: 0.5 * Math.cos(a) * s + 0.22 * s + (rnd() - 0.5) * 0.12 - 0.02,
-        y: -0.55 * Math.sin(a) * s + 0.16 * s + (rnd() - 0.5) * 0.12,
-        c,
-      };
-    }),
-};
+// Points on two arms of a spiral, all inside a circle of radius 1. c is the arm: 0 or 1.
+export const spiral = (rnd, n) =>
+  Array.from({ length: n }, (_, i) => {
+    const c = i % 2,
+      t = Math.sqrt((i + 1) / n),
+      a = t * Math.PI * 2 * 1.15 + c * Math.PI;
+    return {
+      x: t * 0.92 * Math.cos(a) + (rnd() - 0.5) * 0.07,
+      y: t * 0.92 * Math.sin(a) + (rnd() - 0.5) * 0.07,
+      c,
+    };
+  });

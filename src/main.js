@@ -2,13 +2,13 @@ import { me, projects, education, certificates } from './data.js';
 import { questions } from './search.js';
 import { themes, inksOf } from './theme.js';
 import { brain } from './brain.js';
+import { attendHTML, attendView } from './attend.js';
 import { askBox } from './ask.js';
 import { skillsHTML, skillsView } from './skills.js';
 import { demoHTML, mountDemos } from './demos.js';
 import { workHTML, workView } from './work.js';
 import { diagramHTML, mountDiagrams } from './diagrams.js';
 import { chip, tips } from './chip.js';
-import { puzzles } from './net.js';
 import { github } from './logos.js';
 import { svg } from './glyphs.js';
 import { tokenField } from './tokens.js';
@@ -45,10 +45,7 @@ view.innerHTML = `
     <div id="answer" aria-live="polite"></div></div>
   <div class="bot">${flatRobot('f1', '-2.025 -1.935 4.05 4.71')}<canvas id="robot" role="img" aria-label="A white robot with a dark face screen. Its eyes follow your pointer."></canvas></div>
 </section>
-<section id="learning" aria-label="A small neural network to play with"><canvas id="net" role="img" aria-label="Two inputs feed two layers of six neurons, which combine into one large circle split into a coral side and a blue side."></canvas>
-  <p class="puz">${Object.keys(puzzles)
-    .map((k) => `<button type="button" data-puz="${k}">${k}</button>`)
-    .join('')}</p></section>
+${attendHTML}
 <section id="projects"><div data-quiet><h2>Projects</h2><p class="hint">These systems are live. The demos here were made to showcase them, so they use example data and nothing from production servers. Press play, or point at a step.</p></div>${projects.map(project).join('')}</section>
 <section id="experience"><h2 data-quiet>Experience</h2>${workHTML}</section>
 <section id="skills"><div class="sk" id="s-skills">${skillsHTML}</div>
@@ -65,7 +62,7 @@ let theme = wanted(),
 const q = () => inks;
 const net = brain(view, themes[theme]),
   ball = skillsView(view, themes[theme]),
-  repaint = [mountDemos(view, q), workView(view, q)];
+  repaint = [attendView(view, q), mountDemos(view, q), workView(view, q)];
 tips(view);
 mountDiagrams(view);
 
@@ -83,15 +80,14 @@ const quiet = () => {
     .filter((b) => b.b - y > -20 && b.t - y < innerHeight + 20)
     .map((b) => ({ ...b, t: b.t - y, b: b.b - y }));
 };
-// With nobody pointing, the tokens circle whatever is worth looking at: the robot, the network, or the cloud of tools.
+// With nobody pointing, the tokens circle whatever is worth looking at: the robot or the cloud of tools.
 const seenAt = (p) => p.y > -p.r * 0.4 && p.y < innerHeight + p.r * 0.4,
   far = (p) => Math.abs(p.y - innerHeight / 2);
 const halo = () => {
   const b = bot?.halo(),
-    n = net.halo(),
     s = ball.halo();
   return (
-    [b && { ...b, r: b.r + 22, tilt: 1 }, { ...n, r: n.r + 14 }, { ...s, r: s.r * 0.98, tilt: 1 }]
+    [b && { ...b, r: b.r + 22, tilt: 1 }, { ...s, r: s.r * 0.98, tilt: 1 }]
       .filter((p) => p && seenAt(p))
       .sort((x, y) => far(x) - far(y))[0] ?? null
   );

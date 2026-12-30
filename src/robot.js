@@ -62,14 +62,15 @@ function softBox(a, b, d, e, n = 72) {
 }
 // How the robot stands and what it does with its arms.
 // Each arm, in degrees: how far out, how far forward, the elbow out, the elbow forward, the wrist. Then the grip of the first
-// finger and of the others, and the turn of the hand: 0 shows the palm, 1 turns it to the body, 2 shows its back.
+// finger and of the others, and the turn of the hand. On a hanging arm 0 shows the palm, 1 turns it to the body and 2 shows
+// its back. An arm that comes up from the front has gone half a turn round, so there 2 shows the palm.
 // "left" and "right" are as you see them.
 const REST = [9, 0, 7, 0, 0, 0.35, 0.35, 0.85];
 const poses = {
   rest: {},
   hi: { right: [-7, -32, 186, 58, 0, 0, 0, 0], tilt: 0.1 },
   wave: { right: [102, -8, 66, 30, 0, 0, 0, 0], tilt: 0.1 },
-  point: { left: [74, -34, 6, -10, 0, 0, 1, 0.3], look: [-0.95, 0.05], tilt: -0.05 },
+  point: { left: [47, -92, 9, -4, 0, 0, 1, 1.75], look: [-0.95, 0.05], tilt: -0.05, near: 0.2 },
   up: { right: [110, -8, 58, 28, 0, 0, 1, 0], look: [0.1, -0.7] },
   call: { right: [134, -6, 74, -8, 8, 0.75, 0.75, -0.2], tilt: -0.17, happy: true },
   mail: { right: [2, -58, 4, -46, 0, 0.05, 0.05, 0], look: [0.4, 0.3], tilt: 0.06, near: 0.3 },
@@ -86,7 +87,7 @@ const poses = {
     look: [0, 0.35],
     near: 0.5,
   },
-  knock: { right: [-2, -58, -10, -84, 0, 1, 1, 0], look: [0, 0], near: 1.5, tilt: 0.08 },
+  knock: { right: [2, -52, -8, -92, 0, 1, 1, 2], look: [0, 0], near: 1.5, tilt: 0.08 },
   five: { right: [88, -6, 80, 24, 0, 0, 0, 0], near: 0.8, happy: true },
 };
 const front = (x, y, a, b, d, e) =>
@@ -334,7 +335,6 @@ export async function robot(canvas, mode, face) {
     scene0 = 0,
     active = -1e9,
     meeting = false,
-    side = 0,
     pose = poses.rest,
     since = 0,
     rise = 0,
@@ -352,11 +352,13 @@ export async function robot(canvas, mode, face) {
     gl.setPixelRatio(Math.min(devicePixelRatio, 2));
     gl.setSize(w, h, false);
     camera.aspect = w / h;
-    // At the end of the page it needs room for its arms, and on a wide screen it stands to the right.
+    // At the end of the page it needs room for its arms. On a wide screen it stands to the right, always the same
+    // distance from the edge, and all the room that is left goes to the arm that points at the links.
     const fit = Math.max(1, (meeting ? 1.36 : 0.86) / camera.aspect);
-    side = meeting && camera.aspect > 1.4 ? -(camera.aspect - 1.36) * 2.4 : 0;
-    camera.position.set(side, meeting ? 0.16 : 0.05, (meeting ? 10.6 : 10.2) * fit);
-    camera.lookAt(side, meeting ? -0.34 : -0.42, 0);
+    camera.position.set(0, meeting ? 0.16 : 0.05, (meeting ? 10.6 : 10.2) * fit);
+    camera.lookAt(0, meeting ? -0.34 : -0.42, 0);
+    if (meeting && w > h * 1.36) camera.setViewOffset(w, h, h * 0.68 - w / 2, 0, w, h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
   function draw(dt) {
@@ -444,7 +446,7 @@ export async function robot(canvas, mode, face) {
       if (k < 3) tap = Math.sin((n - k) * Math.PI);
       if (k < 3 && k + 1 > knocks && n - k > 0.5) {
         knocks = k + 1;
-        arms[1].wrist.localToWorld(hand.set(0, -0.46, -0.1)).project(camera);
+        arms[1].wrist.localToWorld(hand.set(0, -0.44, 0.3)).project(camera);
         const r = canvas.getBoundingClientRect();
         onKnock?.(r.left + ((hand.x + 1) / 2) * r.width, r.top + ((1 - hand.y) / 2) * r.height);
       }
@@ -474,11 +476,13 @@ export async function robot(canvas, mode, face) {
       a.wrist.rotation.set(0, -a.s * twist * 90 * D, a.s * turn * D);
       // The thumb folds over the fingers when they make a fist.
       const fist = clamp((rest - 0.4) / 0.6, 0, 1) * clamp((first + 0.6) / 1.6, 0, 1);
-      a.thumb.rotation.set(-fist * 1.25, 0, a.s * (0.85 - fist * 1.5));
+      a.thumb.rotation.set(-fist * 0.95, 0, a.s * (0.85 - fist * 1.95));
+      a.thumb.position.z = 0.02 + fist * 0.15;
       a.fingers.forEach(({ f, end }, i) => {
         const g = i ? rest : first;
-        f.rotation.x = -g * 1.5;
-        end.rotation.x = -g * 1.75;
+        f.position.z = g * 0.1; // folded fingers stand out from the palm, and the knuckles lead
+        f.rotation.x = -g * 1.42;
+        end.rotation.x = -g * 1.8;
         f.rotation.z = a.s * (1.5 - i) * 0.07 * (1 - g); // an open hand spreads a little
       });
     }
@@ -518,8 +522,8 @@ export async function robot(canvas, mode, face) {
     layout();
     draw(0);
   }).observe(canvas);
-  new IntersectionObserver(([e]) => {
-    seen = e.isIntersecting;
+  new IntersectionObserver((all) => {
+    seen = all.at(-1).isIntersecting;
     go();
   }).observe(canvas);
   paintWith(mode);

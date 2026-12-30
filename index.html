@@ -2,27 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Abhimanyu Dasarwar — AI Engineer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abhimanyu Dasarwar | AI Engineer, ML Engineer and Data Scientist</title>
     <meta
       name="description"
-      content="Abhimanyu Dasarwar is an AI engineer building production RAG pipelines, LangGraph agents, and the infrastructure underneath them."
+      content="Abhimanyu Dasarwar builds retrieval and agent systems that run in production, and the evaluation that keeps them honest. Data Scientist at AM/NS India."
     />
     <meta name="author" content="Abhimanyu Dasarwar" />
-    <meta name="theme-color" content="#050705" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1421" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://abhimanyu9539.github.io/portfolio/" />
 
+    <!-- LinkedIn and others need the full address of the picture. -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Abhimanyu Dasarwar — AI Engineer" />
+    <meta property="og:url" content="https://abhimanyu9539.github.io/portfolio/" />
+    <meta property="og:title" content="Abhimanyu Dasarwar | AI Engineer, ML Engineer and Data Scientist" />
     <meta
       property="og:description"
-      content="Production RAG pipelines, LangGraph agents, and the infrastructure underneath them."
+      content="Retrieval and agent systems that run in production. Ask the robot about my work."
     />
-    <meta property="og:image" content="/og.png" />
+    <meta property="og:image" content="https://abhimanyu9539.github.io/portfolio/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+      // A visitor who chose light or dark last time gets it before anything is drawn.
+      try {
+        const kept = localStorage.theme;
+        if (kept === 'light' || kept === 'dark') document.documentElement.dataset.theme = kept;
+      } catch {
+        // Storage is off: follow the system's setting.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <main id="view"></main>
+    <canvas id="front" aria-hidden="true"></canvas>
+    <noscript>
+      <h1>Abhimanyu Dasarwar</h1>
+      <p>AI Engineer, ML Engineer and Data Scientist. This page needs JavaScript.</p>
+      <p><a href="mailto:jobsforabhi1@gmail.com">jobsforabhi1@gmail.com</a></p>
+      <p>
+        <a href="https://www.linkedin.com/in/abhimanyu-dasarwar/">LinkedIn</a>
+        <a href="https://github.com/Abhimanyu9539">GitHub</a>
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

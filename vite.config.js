@@ -1,10 +1,8 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  // Unit tests cover the pure modules only (retrieval, world maths, console
-  // commands); nothing renders, so a DOM is not needed.
+  // The robot brings three.js with it. It loads on its own, after the page is already readable.
+  build: { chunkSizeWarningLimit: 600 },
+  // Unit tests cover the modules that never touch the page: the content, the search and the neural network.
   test: { environment: 'node', include: ['src/**/*.test.js'] },
-})
+});

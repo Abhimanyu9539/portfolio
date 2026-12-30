@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { jobs, projects } from './data.js';
+import { passages, questions, search } from './search.js';
+
+const top = (q) => search(q).hits[0]?.text ?? '';
+
+describe('asking the robot', () => {
+  it.each([
+    ['what llm projects have you built', /support desk/],
+    ['machine learning experience', /95% accuracy/],
+    ['is he any good at data science?', /Data Scientist at AM\/NS/],
+    ['how do you test your ai', /200 test cases|DeepEval/],
+    ['is my data private', /hidden|Private|Ollama/],
+    ['what runs locally', /Ollama/],
+    ['tell me about select ai', /SQL/],
+    ['resolvr', /complaint/],
+    ['cms project', /complaint|department/],
+    ['how many years of experience', /Over five/],
+    ['where did you study', /Diploma|B\.Tech/],
+    ['aws certified', /AWS/],
+    ['are you available for hire', /Email/],
+    ['kubernetes', /EKS/],
+    ['vector databases', /Qdrant|Pinecone/],
+  ])('answers "%s"', (question, answer) => {
+    expect(top(question)).toMatch(answer);
+  });
+  it('admits it when nothing matches', () => {
+    expect(search('do you like football').hits).toEqual([]);
+  });
+  it('gives each suggested question its own answer', () => {
+    for (const f of questions) expect(top(f.q)).toBe(f.a);
+  });
+  it('only points at sources that are on the page', () => {
+    const there = new Set([...projects, ...jobs].map((x) => x.id).concat('skills', 'education', 'contact'));
+    for (const p of passages) for (const id of [p.to].flat()) expect(there).toContain(id);
+  });
+});

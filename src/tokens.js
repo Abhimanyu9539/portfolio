@@ -3,6 +3,7 @@
 // Tokens near the pointer are pulled into a ring around it. With nobody pointing, they orbit the robot.
 import { calm } from './ticker.js';
 import { seeded } from './net.js';
+import { tinter } from './theme.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   mix = (a, b, t) => a + (b - a) * t,
@@ -74,14 +75,7 @@ export function tokenField(canvas, over, theme, { halo, guess, quiet, onRobot })
     for (const b of still) if (x > b.l - 8 && x < b.r + 8 && y > b.t - 10 && y < b.b + 10) return b.k;
     return 1;
   }; // text on the page keeps the tokens beneath it quiet
-  const tint = (v, a) => {
-    const [A, V, B] = theme.tokens,
-      k = clamp(v, -1, 1),
-      P = k < 0 ? A : V,
-      Q = k < 0 ? V : B,
-      f = k < 0 ? k + 1 : k;
-    return `rgb(${Math.round(mix(P[0], Q[0], f))} ${Math.round(mix(P[1], Q[1], f))} ${Math.round(mix(P[2], Q[2], f))} / ${a.toFixed(3)})`;
-  };
+  let tint = tinter(theme.tokens);
 
   function draw(dt) {
     t += dt;
@@ -118,6 +112,7 @@ export function tokenField(canvas, over, theme, { halo, guess, quiet, onRobot })
       lean = -0.2,
       cl = Math.cos(lean),
       sl = Math.sin(lean);
+    const calmOnes = new Map(); // tokens at rest, gathered by colour and drawn together
     dust.forEach((p, i) => {
       if (i % 6 === turn || !dt) {
         const g = guess((p.x - w / 2) / (size * 0.42), (p.y - h / 2) / (size * 0.42)) * 2 - 1,
@@ -198,13 +193,30 @@ export function tokenField(canvas, over, theme, { halo, guess, quiet, onRobot })
       used ||= front;
       const ux = Math.cos(p.a) * L,
         uy = Math.sin(p.a) * L;
+      const colour = tint(p.v, a);
+      if (!front && p.big < 0.03) {
+        let same = calmOnes.get(colour);
+        if (!same) calmOnes.set(colour, (same = []));
+        same.push(p.x - ux, p.y - uy, p.x + ux, p.y + uy);
+        return;
+      }
       c.beginPath();
       c.moveTo(p.x - ux, p.y - uy);
       c.lineTo(p.x + ux, p.y + uy);
       c.lineWidth = 1.7 + p.big * 2.9;
-      c.strokeStyle = tint(p.v, Math.min(1, a));
+      c.strokeStyle = colour;
       c.stroke();
     });
+    back.lineWidth = 1.7;
+    for (const [colour, at] of calmOnes) {
+      back.beginPath();
+      for (let i = 0; i < at.length; i += 4) {
+        back.moveTo(at[i], at[i + 1]);
+        back.lineTo(at[i + 2], at[i + 3]);
+      }
+      back.strokeStyle = colour;
+      back.stroke();
+    }
     // Words the search matched, on their way to the robot.
     flights = flights.filter((f) => (f.t += dt) < f.long);
     if (flights.length) used = true;
@@ -257,6 +269,7 @@ export function tokenField(canvas, over, theme, { halo, guess, quiet, onRobot })
   return {
     paintWith(th) {
       theme = th;
+      tint = tinter(theme.tokens);
       if (calm.matches) draw(0);
     },
     // Sends nearby tokens, and the words that matched, into the robot.

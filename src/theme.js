@@ -48,19 +48,22 @@ export const themes = {
   },
 };
 
-const mix = (a, b, t) => a + (b - a) * t;
-// What the moving pictures draw with. tint(v) runs from coral at -1, through violet, to blue at 1.
-export const inksOf = (t) => ({
-  line: t.line,
-  ink: t.ink,
-  card: t.card,
-  eye: t.eye,
-  tint(v, a = 1) {
-    const [A, V, B] = t.tokens,
-      k = Math.max(-1, Math.min(1, v)),
-      P = k < 0 ? A : V,
-      Q = k < 0 ? V : B,
-      f = k < 0 ? k + 1 : k;
-    return `rgb(${P.map((x, i) => Math.round(mix(x, Q[i], f))).join(' ')} / ${a})`;
-  },
-});
+// Colours that run from coral at -1, through violet, to blue at 1. The drawings ask for the same few hundred
+// thousands of times a second, so each is worked out once and then remembered.
+export function tinter([coral, violet, blue]) {
+  const known = new Map();
+  return (v, a = 1) => {
+    const n = Math.round((Math.max(-1, Math.min(1, v)) + 1) * 24),
+      o = Math.round(Math.max(0, Math.min(1, a)) * 50),
+      key = n * 51 + o;
+    let colour = known.get(key);
+    if (!colour) {
+      const [P, Q, f] = n < 24 ? [coral, violet, n / 24] : [violet, blue, n / 24 - 1];
+      colour = `rgb(${P.map((x, i) => Math.round(x + (Q[i] - x) * f)).join(' ')} / ${o / 50})`;
+      known.set(key, colour);
+    }
+    return colour;
+  };
+}
+// What the moving pictures draw with.
+export const inksOf = (t) => ({ line: t.line, ink: t.ink, card: t.card, eye: t.eye, tint: tinter(t.tokens) });

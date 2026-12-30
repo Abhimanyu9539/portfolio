@@ -132,6 +132,8 @@ h3 {
 .hint {
   color: var(--soft);
   font-size: 15px;
+  max-width: 78ch;
+  text-wrap: balance;
 }
 .hint {
   font-size: 17px;
@@ -410,49 +412,38 @@ h1 {
 /* The network */
 #learning {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
-}
-#learning h2 {
-  margin-bottom: 20px;
-}
-#learning p + p {
-  margin-top: 12px;
-}
-#learning > div > p:not(.puz) {
-  color: var(--soft);
+  gap: 20px;
+  padding-block: clamp(32px, 5vw, 72px) clamp(24px, 4vw, 56px);
 }
 #net {
   width: 100%;
-  height: clamp(300px, 60vh, 560px);
+  max-width: 1040px;
+  margin-inline: auto;
+  height: clamp(300px, 56vh, 520px);
   touch-action: manipulation;
 }
 .puz {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 18px;
-  font-variant-numeric: tabular-nums;
-}
-.puz span {
-  flex-basis: 100%;
-  font-weight: 600;
-  margin-top: 8px;
+  justify-content: center;
+  gap: 6px;
 }
 .puz button {
   min-height: 44px;
-  padding: 0;
+  padding: 0 18px;
   border: 0;
+  border-radius: 99px;
   background: none;
   color: var(--soft);
   font-size: 16px;
+  font-weight: 500;
+}
+.puz button:hover {
+  color: var(--ink);
 }
 .puz [aria-pressed='true'] {
+  background: var(--glow);
   color: var(--ink);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 
 /* Names of tools */
@@ -768,9 +759,21 @@ h1 {
   height: 17px;
 }
 .note {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 18px;
   color: var(--soft);
   font-size: 14px;
-  margin-top: 10px;
+  line-height: 1.4;
+}
+.note b {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--glow);
+  color: var(--ink);
+  font-weight: 600;
 }
 .say {
   width: max-content;
@@ -1958,6 +1961,7 @@ mark {
 
 /* Skills */
 .sk {
+  overflow-anchor: none;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: clamp(24px, 3.4vw, 52px);
@@ -2179,8 +2183,10 @@ mark {
   }
 }
 @media (max-width: 899px) {
+  #net {
+    height: clamp(230px, 58vw, 420px);
+  }
   .hero,
-  #learning,
   .sk,
   .proj,
   .role {
@@ -2219,9 +2225,6 @@ mark {
   #contact .flat {
     width: min(70vw, 330px);
     right: 10px;
-  }
-  #net {
-    height: clamp(270px, 54vw, 420px);
   }
   .cloud {
     position: static;
@@ -2303,4 +2306,13 @@ mark {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Every skill card at once, stacked and unseen, to find the tallest */
+.measure {
+  display: grid;
+  visibility: hidden;
+}
+.measure > * {
+  grid-area: 1 / 1;
 }

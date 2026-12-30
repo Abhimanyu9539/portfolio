@@ -1,6 +1,5 @@
 import { me, projects, education, certificates } from './data.js';
 import { questions } from './search.js';
-import { puzzles } from './net.js';
 import { themes, inksOf } from './theme.js';
 import { brain } from './brain.js';
 import { askBox } from './ask.js';
@@ -9,6 +8,7 @@ import { demoHTML, mountDemos } from './demos.js';
 import { workHTML, workView } from './work.js';
 import { diagramHTML, mountDiagrams } from './diagrams.js';
 import { chip, tips } from './chip.js';
+import { puzzles } from './net.js';
 import { github } from './logos.js';
 import { svg } from './glyphs.js';
 import { tokenField } from './tokens.js';
@@ -42,14 +42,13 @@ view.innerHTML = `
     <form id="form"><label for="q">Ask me about my work</label><p class="bar"><input id="q" type="text" autocomplete="off" placeholder="Type a question" enterkeyhint="search"><button type="submit">Ask</button></p></form>
     <p class="tries">${questions.map((f, i) => `<button type="button" data-q="${i}" aria-label="${f.q}">${f.chip}</button>`).join('')}</p>
     <div id="answer" aria-live="polite"></div></div>
-  <div class="bot">${flatRobot('f1', '-2.025 -1.935 4.05 4.71')}<canvas id="robot" role="img" aria-label="A white robot with a dark face screen. Its eyes follow your pointer, and the small round screen on its chest shows a neural network learning."></canvas></div>
+  <div class="bot">${flatRobot('f1', '-2.025 -1.935 4.05 4.71')}<canvas id="robot" role="img" aria-label="A white robot with a dark face screen. Its eyes follow your pointer."></canvas></div>
 </section>
-<section id="learning"><div data-quiet><h2>A neural network, learning right now</h2><p>Each small circle is a neuron, showing the pattern it has found. The large one is their combined answer.</p><p>It is the same network that glows on the robot’s chest and colours the background. Click the large circle to add points it gets wrong, and watch it relearn.</p>
-  <p class="puz"><span id="told"></span>${Object.keys(puzzles)
+<section id="learning" aria-label="A small neural network to play with"><canvas id="net" role="img" aria-label="Two inputs feed two layers of six neurons, which combine into one large circle split into a coral side and a blue side."></canvas>
+  <p class="puz">${Object.keys(puzzles)
     .map((k) => `<button type="button" data-puz="${k}">${k}</button>`)
-    .join('')}</p></div>
-  <canvas id="net" role="img" aria-label="A small neural network. Two inputs feed two layers of six neurons, which combine into one large circle split into a coral side and a blue side."></canvas></section>
-<section id="projects"><div data-quiet><h2>Projects</h2><p class="hint">Each one is a small working demo. Press play, or point at a step.</p></div>${projects.map(project).join('')}</section>
+    .join('')}</p></section>
+<section id="projects"><div data-quiet><h2>Projects</h2><p class="hint">These systems are live. The demos here were made to showcase them, so they use example data and nothing from production servers. Press play, or point at a step.</p></div>${projects.map(project).join('')}</section>
 <section id="experience"><h2 data-quiet>Experience</h2>${workHTML}</section>
 <section id="skills"><div class="sk" id="s-skills">${skillsHTML}</div>
   <div class="cols two" id="s-education"><div data-quiet><h2>Education</h2>${education.map((e) => `<p class="cred">${svg('cap')}<span><b>${e.what}</b>${e.where}</span></p>`).join('')}</div><div data-quiet><h2>Certificates</h2>${certificates.map((c) => `<p class="cred">${svg('ribbon')}<span><b>${c.what}</b>${c.where}, ${c.when}</span></p>`).join('')}</div></div></section>

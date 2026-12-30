@@ -62,6 +62,7 @@ export const projects = [
       'Before a large query it stops until someone approves it. It respects each person’s permissions, keeps its state, and retries when a query fails.',
     also: 'text to sql database analytics agent planning human in the loop approval guardrails permissions natural language question',
     tech: [
+      'Claude',
       'tool calling and routing',
       'Python',
       'FastAPI',
@@ -86,7 +87,7 @@ export const projects = [
     after: 20,
     text: 'Employees asked HR the same leave and reimbursement questions every week. This assistant holds a conversation, rephrases each question in context and answers only from the policy text it retrieved.',
     also: 'question rephrase in context search policy clause',
-    tech: ['LangChain', 'OpenAI', 'Pinecone', 'FastAPI'],
+    tech: ['LangChain', 'Ollama', 'OpenAI', 'Pinecone', 'FastAPI'],
   },
   {
     id: 'portal',
@@ -98,8 +99,9 @@ export const projects = [
     after: 35,
     text: 'One plain-language search over more than 5,000 company documents. Chunking and ranking are tuned per document type, every answer cites its source, and most come back in under four seconds.',
     also: 'search rank by type write answer source',
-    tech: ['LangGraph', 'LangChain', 'AstraDB', 'FastAPI', 'Docker'],
+    tech: ['LangGraph', 'LangChain', 'Ollama', 'OpenRouter', 'FAISS', 'NeMo Guardrails', 'FastAPI', 'Docker'],
     github: 'https://github.com/Abhimanyu9539/Document_portal',
+    open: true,
   },
   {
     id: 'shop',
@@ -111,7 +113,16 @@ export const projects = [
     after: 60,
     text: 'Shoppers ask in whole sentences, and keyword search came back empty. A LangGraph agent routes each question to the catalogue or to live web search. It runs on AWS EKS, with tests gating every deploy.',
     also: 'route catalogue web combine answer',
-    tech: ['LangGraph', 'LangChain', 'AstraDB', 'FastAPI', 'Docker', 'AWS EKS'],
+    tech: [
+      'LangGraph',
+      'LangChain',
+      'OpenRouter',
+      'AstraDB',
+      'NeMo Guardrails',
+      'FastAPI',
+      'Docker',
+      'AWS EKS',
+    ],
     github: 'https://github.com/Abhimanyu9539/ecommerce-product-assistant',
     demo: 'https://youtu.be/twwJIcAAuJU',
   },
@@ -207,7 +218,15 @@ export const skills = [
   {
     name: 'Language models',
     say: 'Choosing, prompting and tuning the model itself.',
-    items: ['OpenAI', 'Claude', 'Ollama', 'Hugging Face', 'prompt engineering', 'LLM fine-tuning'],
+    items: [
+      'OpenAI',
+      'Claude',
+      'Ollama',
+      'OpenRouter',
+      'Hugging Face',
+      'prompt engineering',
+      'LLM fine-tuning',
+    ],
   },
   {
     name: 'Guardrails',
@@ -302,16 +321,17 @@ export const facts = {
     'Holds the policies and past cases Resolvr searches.',
   ],
   Pinecone: ['A hosted vector database.', 'Finds the clauses the HR policy assistant answers from.'],
-  AstraDB: [
-    'A cloud database with vector search.',
-    'Indexes the product catalogue, and used in the document portal.',
-  ],
-  FAISS: ['Meta’s library for fast similarity search.'],
+  AstraDB: ['A cloud database with vector search.', 'Indexes the catalogue for the product assistant.'],
+  FAISS: ['Meta’s library for fast similarity search.', 'Finds the right passages in the document portal.'],
   OpenAI: ['A provider of language models and embeddings.', 'Embeddings for the HR policy assistant.'],
-  Claude: ['Anthropic’s family of language models.', 'Drives the public demo of Select AI.'],
+  Claude: ['Anthropic’s family of language models.', 'The language model behind Select AI.'],
+  OpenRouter: [
+    'One service that reaches many hosted language models.',
+    'A model provider for the document portal and the product assistant.',
+  ],
   Ollama: [
     'Runs language models on your own machines.',
-    'Keeps sensitive documents inside the company network.',
+    'Runs the language models on-prem, for Resolvr, the HR policy assistant and the document portal.',
   ],
   'Hugging Face': ['The main hub for open models and datasets.'],
   'prompt engineering': [
@@ -325,7 +345,7 @@ export const facts = {
   ],
   'NeMo Guardrails': [
     'NVIDIA’s toolkit for keeping a model within its rules.',
-    'An optional extra check on what goes into Resolvr.',
+    'Checks what goes into Resolvr, the document portal and the product assistant.',
   ],
   'Guardrails AI': [
     'Checks what a model wrote before anyone sees it.',
@@ -410,7 +430,6 @@ const named = {
   'multi-query expansion': ['cms'],
   'RRF fusion': ['cms'],
   'cross-encoder reranking': ['cms'],
-  Claude: ['selectai'],
   'prompt engineering': ['amns'],
   Presidio: ['cms'],
   'NeMo Guardrails': ['cms'],

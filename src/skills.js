@@ -2,14 +2,14 @@
 import { skills, facts, usedIn } from './data.js';
 import { logos } from './logos.js';
 import { scenes, still } from './scenes.js';
-import { vocabulary } from './search.js';
 import { chip, brief, about, onColour } from './chip.js';
 import { calm, whileSeen, fit } from './ticker.js';
 import { inksOf } from './theme.js';
 
 const TAU = Math.PI * 2,
   mix = (a, b, t) => a + (b - a) * t,
-  clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+  NAME = '600 13.5px "Instrument Sans Variable", sans-serif';
 export const skillsHTML = `<div class="cloud"><div data-quiet><h2>Skills</h2><p class="hint">Point at any tool, or tap it, to see what it is and where I used it.</p></div>
     <canvas id="globe" role="img" aria-label="A cloud of tool logos and names that turns to whichever one is chosen. The same tools are listed as buttons beside it."></canvas><div id="info" class="info" aria-live="polite"></div></div>
   <div class="tiles">${skills.map((s) => `<article class="tile" data-skill="${s.name}"><canvas aria-hidden="true"></canvas><h3><button type="button" data-group="${s.name}">${s.name}</button></h3><div class="chips">${s.items.map(chip).join('')}</div></article>`).join('')}</div>`;
@@ -49,6 +49,7 @@ export function skillsView(root, theme) {
         k,
         lit: 0,
         big: 0,
+        wide: 0,
       })),
     );
   const spots = evenly(items.length),
@@ -75,7 +76,7 @@ export function skillsView(root, theme) {
         i.v = at[n];
       });
   }); // logos nearest the middle, names above and below
-  const dust = evenly(vocabulary.length);
+  const dust = evenly(150);
 
   // Left alone, it tours by itself: one tool from each skill in turn, starting with the ones I can say most about.
   const rounds = skills.map((_, k) =>
@@ -99,6 +100,8 @@ export function skillsView(root, theme) {
     turn = 0,
     tilt = 0.16,
     aim = null,
+    spin = 0,
+    lift = 0,
     kept = { tool: stop(0) },
     shown = null,
     over = null,
@@ -106,6 +109,8 @@ export function skillsView(root, theme) {
     my = -999,
     drag = null,
     back = 0,
+    soon = 0,
+    beat = 0,
     clock = 0;
   function choose(what, move = true, from = null) {
     if (shown?.tool !== what.tool || shown?.k !== what.k || !shown) {
@@ -127,9 +132,14 @@ export function skillsView(root, theme) {
     const narrow = innerWidth < 900,
       place = narrow && from ? from : cloud;
     if (info.parentElement !== place) {
+      // On a phone the card opens inside the tile that was tapped. What the visitor is looking at stays where it is.
+      const still = from ?? tiles.find((t) => t.el.getBoundingClientRect().bottom > 80)?.el,
+        before = still?.getBoundingClientRect().top;
       place.append(info);
       info.style.minHeight = place === cloud && narrow ? `${room}px` : '';
-    } // on a phone the card opens inside the tile that was tapped
+      const moved = still ? still.getBoundingClientRect().top - before : 0;
+      if (Math.abs(moved) > 1) scrollBy({ top: moved, behavior: 'instant' });
+    }
     if (move) {
       const v = what.tool ? what.tool.v : home[what.k];
       aim = [-Math.atan2(v[0], v[2]), what.tool ? Math.atan2(v[1], Math.hypot(v[0], v[2])) : 0.16];
@@ -146,21 +156,27 @@ export function skillsView(root, theme) {
       wait = 9;
       kept = what;
       clearTimeout(back);
+      clearTimeout(soon);
       choose(what, true, from);
     },
-    peek = (what, move) => {
-      speak();
+    // Pointing shows a tool only once the pointer settles, so sweeping across the names does not set the cloud swinging.
+    peek = (what, move, delay = 70) => {
       held = true;
       clearTimeout(back);
-      choose(what, move);
+      clearTimeout(soon);
+      soon = setTimeout(() => {
+        speak();
+        choose(what, move);
+      }, delay);
     },
     rest = () => {
       held = false;
       wait = Math.max(wait, 3);
       clearTimeout(back);
+      clearTimeout(soon);
       back = setTimeout(() => {
         if (!held) choose(kept);
-      }, 260);
+      }, 400);
     };
   // On to the next stop, unless someone is pointing, or reading a card inside a tile on a phone.
   function next() {
@@ -178,24 +194,39 @@ export function skillsView(root, theme) {
   const tool = (id) => ({ tool: items.find((i) => i.id === id) });
   chips.forEach((b) => {
     const tile = b.closest('.tile');
-    b.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') peek(tool(b.dataset.tool));
-    });
     b.addEventListener('click', () => keep(tool(b.dataset.tool), tile));
     b.addEventListener('focus', () => {
       if (b.matches(':focus-visible')) keep(tool(b.dataset.tool), tile);
     });
   });
   tiles.forEach((t, k) => {
-    t.el.addEventListener('pointerover', (e) => {
-      if (e.pointerType === 'mouse' && !e.target.closest('.chip')) peek({ k });
-    });
-    t.el.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse') rest();
-    });
     t.el.addEventListener('click', (e) => {
       if (!e.target.closest('.chip, a, .info')) keep({ k }, t.el);
     });
+  });
+
+  // Pointing at the tiles. Only a pointer that really moves counts, not a tile that scrolls by under a still one.
+  const list = box.querySelector('.tiles');
+  let at = null;
+  list.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return;
+    const b = e.target.closest('.chip'),
+      k = tiles.findIndex((t) => t.el.contains(e.target)),
+      now = b ?? k;
+    if (now === at) return;
+    at = now;
+    if (b) peek(tool(b.dataset.tool));
+    else if (k < 0) rest();
+    else if ((shown.tool ? shown.tool.k : shown.k) === k) {
+      // The gaps between two tools belong to the tile. They must not take the choice away from the tool.
+      held = true;
+      clearTimeout(back);
+      clearTimeout(soon);
+    } else peek({ k }, true, 160);
+  });
+  list.addEventListener('pointerleave', (e) => {
+    at = null;
+    if (e.pointerType === 'mouse') rest();
   });
 
   // The cloud itself: point at a logo to read about it, press it to bring it round, or drag to turn.
@@ -203,7 +234,39 @@ export function skillsView(root, theme) {
     const r = canvas.getBoundingClientRect();
     mx = e.clientX - r.left;
     my = e.clientY - r.top;
+    find();
   };
+  // Choosing on the cloud brings the matching tile into view beside it, as choosing in a tile turns the cloud.
+  // On a phone the card is already right below the cloud, so the page stays put.
+  function reveal(k) {
+    if (innerWidth < 900) return;
+    const r = tiles[k].el.getBoundingClientRect(),
+      above = r.top - 80,
+      below = r.bottom - (innerHeight - 20);
+    if (above >= 0 && below <= 0) return;
+    const by = above < 0 ? above : Math.min(below, above); // only as far as it takes, so the cloud stays in view too
+    scrollBy({ top: by, behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+  // Which tool is under the pointer. The current one keeps a little more room, so the choice does not flicker at its edge.
+  let places = [];
+  function find() {
+    const was = over;
+    over = null;
+    for (const p of places) {
+      const near = Math.hypot((p.x - mx) * (p.i.logo ? 1 : 0.6), p.y - my);
+      if (p.z > -0.15 && near < 27 * size()) over = p.i;
+      if (p.i === was && near < 36 * size()) {
+        over = was;
+        break;
+      }
+    }
+  }
+  const size = () => clamp((Math.min(w, h) * 0.42) / 205, 0.66, 1.12);
+  canvas.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    held = true;
+    aim = null; // it stops turning, so nothing slides away from under the pointer
+  });
   canvas.addEventListener('pointermove', (e) => {
     spot(e);
     if (drag) {
@@ -212,24 +275,26 @@ export function skillsView(root, theme) {
       drag.far = Math.max(drag.far, Math.hypot(dx, dy));
       if (drag.far > 5) {
         aim = null;
+        spin = lift = 0;
         turn = drag.turn + (dx / w) * 3.4;
         if (e.pointerType === 'mouse') tilt = clamp(drag.tilt + (dy / h) * 2.6, -1.1, 1.1);
       }
       if (calm.matches) draw(0);
       return;
     }
-    draw(0);
-    if (over) peek({ tool: over.i }, false);
-    else rest();
+    if (over) peek({ tool: over }, false, 40);
+    else if (e.pointerType === 'mouse') clearTimeout(soon);
   });
   canvas.addEventListener('pointerdown', (e) => {
     spot(e);
-    draw(0);
     drag = { x: mx, y: my, turn, tilt, far: 0, hit: over };
     if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointerup', () => {
-    if (drag && drag.far < 6 && drag.hit) keep({ tool: drag.hit.i });
+    if (drag && drag.far < 6 && drag.hit) {
+      keep({ tool: drag.hit });
+      reveal(drag.hit.k);
+    }
     drag = null;
   });
   canvas.addEventListener('pointercancel', () => {
@@ -237,39 +302,46 @@ export function skillsView(root, theme) {
   });
   canvas.addEventListener('pointerleave', () => {
     mx = my = -999;
-    drag = null;
+    drag = over = null;
     rest();
   });
 
+  let across = 0;
   function layout() {
+    if (box.clientWidth === across) return; // only a new width changes anything here
+    across = box.clientWidth;
     [w, h] = fit(canvas, c);
     for (const t of tiles) {
       t.c = t.canvas.getContext('2d');
       [t.w, t.h] = fit(t.canvas, t.c);
     }
-    if (info.parentElement === cloud) {
-      const keepHTML = info.innerHTML;
-      info.style.minHeight = '';
-      let most = 0;
-      for (const i of items) {
-        info.innerHTML = about(i.id, true);
-        most = Math.max(most, info.offsetHeight);
-      }
-      info.innerHTML = keepHTML;
-      room = most;
-      if (innerWidth < 900) info.style.minHeight = `${room}px`;
-    } // on a phone the tiles sit below the card: room for the longest one, so they never jump
+    c.font = NAME;
+    for (const i of items) i.wide = c.measureText(i.name).width;
+    if (across < 900) {
+      // The tiles sit below the card here. It gets the height of the longest one, so they never move. All are measured at once.
+      const all = document.createElement('div');
+      all.className = 'measure';
+      all.innerHTML = items.map((i) => `<div class="info">${about(i.id, true)}</div>`).join('');
+      cloud.append(all);
+      room = all.offsetHeight;
+      all.remove();
+    }
+    info.style.minHeight = info.parentElement === cloud && across < 900 ? `${room}px` : '';
   }
   function draw(dt) {
     clock += dt;
     if (dt && !held && !drag && (wait -= dt) < 0) next();
-    if (aim && dt) {
-      const gap = Math.atan2(Math.sin(aim[0] - turn), Math.cos(aim[0] - turn)),
-        f = 1 - Math.exp(-dt * 5.2);
-      turn += gap * f;
-      tilt = mix(tilt, aim[1], f);
-      if (Math.abs(gap) < 0.004 && Math.abs(tilt - aim[1]) < 0.004) aim = null;
-    } // turn to what was chosen, then stay there
+    // Turns like something with weight: it speeds up, slows down and stops, even when the goal changes on the way.
+    if (dt && (aim || Math.abs(spin) + Math.abs(lift) > 0.001)) {
+      const gap = aim ? Math.atan2(Math.sin(aim[0] - turn), Math.cos(aim[0] - turn)) : 0,
+        rise = aim ? aim[1] - tilt : 0,
+        pull = aim ? 46 : 0;
+      spin += (gap * pull - spin * 13.6) * dt;
+      lift += (rise * pull - lift * 13.6) * dt;
+      turn += spin * dt;
+      tilt = clamp(tilt + lift * dt, -1.35, 1.35);
+      if (aim && Math.abs(gap) + Math.abs(rise) < 0.004 && Math.abs(spin) < 0.02) aim = null;
+    }
     const R = Math.min(w, h) * 0.42,
       cs = Math.cos(turn),
       sn = Math.sin(turn),
@@ -287,14 +359,19 @@ export function skillsView(root, theme) {
       return [cx + x * R * p, cy + y * R * p, z];
     };
     c.clearRect(0, 0, w, h);
+    // The specks behind, in five shades from far to near.
+    const shades = [[], [], [], [], []];
     for (const v of dust) {
-      const [x, y, z] = put(v),
-        k = (z + 1) / 2;
-      c.beginPath();
-      c.arc(x, y, 0.7 + k * 1.1, 0, TAU);
-      c.fillStyle = `rgb(${theme.dot} / ${0.08 + k * k * 0.4})`;
-      c.fill();
+      const p = put(v);
+      shades[Math.min(4, Math.floor(((p[2] + 1) / 2) * 5))].push(p);
     }
+    shades.forEach((list, n) => {
+      const r = 0.8 + n * 0.25;
+      c.beginPath();
+      for (const [x, y] of list) c.rect(x - r, y - r, r * 2, r * 2);
+      c.fillStyle = `rgb(${theme.dot} / ${0.08 + (n / 4) ** 2 * 0.4})`;
+      c.fill();
+    });
     const group = shown.tool ? shown.tool.k : shown.k,
       f = dt ? Math.min(1, dt * 8) : calm.matches ? 1 : 0;
     const all = items
@@ -305,10 +382,9 @@ export function skillsView(root, theme) {
         return { i, x, y, z, k: (z + 1) / 2 };
       })
       .sort((a, b) => a.z + a.i.lit * 0.4 + a.i.big * 3 - b.z - b.i.lit * 0.4 - b.i.big * 3);
-    over = null;
-    for (const p of all)
-      if (p.z > -0.15 && Math.hypot((p.x - mx) * (p.i.logo ? 1 : 0.6), p.y - my) < 27 * S) over = p;
-    canvas.style.cursor = drag ? 'grabbing' : over ? 'pointer' : 'grab';
+    places = all;
+    const hand = drag ? 'grabbing' : over ? 'pointer' : 'grab';
+    if (canvas.style.cursor !== hand) canvas.style.cursor = hand;
     const mine = all.filter((p) => p.i.k === group && p.z > -0.2);
     c.lineWidth = 1.2;
     for (const a of mine)
@@ -322,6 +398,7 @@ export function skillsView(root, theme) {
         }
     c.textAlign = 'center';
     c.textBaseline = 'middle';
+    c.font = NAME;
     const star = all.find((p) => p.i.big > 0.02),
       near = (p) =>
         star && p !== star
@@ -343,8 +420,10 @@ export function skillsView(root, theme) {
       const { i, x, y, k } = p,
         on = i.lit,
         big = i.big,
-        s = S * (0.5 + k * 0.5) * (1 + on * 0.1 + big * 0.62);
-      c.globalAlpha = clamp((0.03 + k ** 1.9 * 0.97) * (0.78 + on * 0.22) * near(p) + big, 0, 1);
+        s = S * (0.5 + k * 0.5) * (1 + on * 0.1 + big * 0.62),
+        strong = clamp((0.03 + k ** 1.9 * 0.97) * (0.78 + on * 0.22) * near(p) + big, 0, 1);
+      if (strong < 0.05) continue;
+      c.globalAlpha = strong;
       if (big > 0.02)
         for (let n = 0; n < 2; n++) {
           const e = (clock * 0.55 + n * 0.5) % 1;
@@ -377,25 +456,27 @@ export function skillsView(root, theme) {
         c.fill(i.logo[1]);
         c.restore();
       } else {
-        c.font = `600 ${(13.5 * s).toFixed(1)}px "Instrument Sans Variable", sans-serif`;
-        const W = c.measureText(i.name).width + 22 * s,
-          H = 29 * s;
+        const W = i.wide + 22;
+        c.save();
+        c.translate(x, y);
+        c.scale(s, s);
         c.beginPath();
-        c.roundRect(x - W / 2, y - H / 2, W, H, H / 2);
+        c.roundRect(-W / 2, -14.5, W, 29, 14.5);
         c.fillStyle = on > 0.5 ? theme.ink : theme.card;
         c.fill();
+        c.lineWidth = 1.2 / s;
         c.stroke();
         c.fillStyle = on > 0.5 ? theme.card : theme.ink;
-        c.fillText(i.name, x, y + 0.5);
+        c.fillText(i.name, 0, 0.5);
+        c.restore();
       }
       c.globalAlpha = 1;
     }
     for (const p of all) {
-      const k = p === over && !p.i.big ? 1 : p.i.big;
+      const k = p.i === over && !p.i.big ? 1 : p.i.big;
       if (!p.i.logo || k < 0.05) continue;
       c.globalAlpha = k;
-      c.font = '600 14.5px "Instrument Sans Variable", sans-serif';
-      const W = c.measureText(p.i.name).width + 22,
+      const W = p.i.wide + 22,
         y = p.y + 25 * S * (0.5 + p.k * 0.5) * (1.1 + p.i.big * 0.62) + 22;
       c.beginPath();
       c.roundRect(p.x - W / 2, y - 14, W, 28, 14);
@@ -405,14 +486,29 @@ export function skillsView(root, theme) {
       c.fillText(p.i.name, p.x, y + 0.5);
       c.globalAlpha = 1;
     }
-    for (const t of tiles) {
-      t.heat = dt ? mix(t.heat, t.on ? 1 : 0, Math.min(1, dt * 5)) : t.heat;
-      t.t += dt * (0.45 + t.heat * 0.75);
+    // The small pictures: only those on screen, and the quiet ones every other frame.
+    beat = 1 - beat;
+    tiles.forEach((t, n) => {
+      t.late = (t.late ?? 0) + dt;
+      if (!t.seen || (dt && !t.on && n % 2 === beat)) return;
+      const d = Math.min(t.late, 0.1);
+      t.late = 0;
+      t.heat = d ? mix(t.heat, t.on ? 1 : 0, Math.min(1, d * 5)) : t.heat;
+      t.t += d * (0.45 + t.heat * 0.75);
       t.c.clearRect(0, 0, t.w, t.h);
       scenes[t.name](t.c, t.w, t.h, calm.matches ? still[t.name] : t.t, q);
-    }
+    });
   }
+  const watch = new IntersectionObserver(
+    (list) => {
+      for (const e of list) tiles.find((t) => t.canvas === e.target).seen = e.isIntersecting;
+      if (calm.matches) draw(0);
+    },
+    { rootMargin: '60px' },
+  );
+  tiles.forEach((t) => watch.observe(t.canvas));
   new ResizeObserver(() => {
+    if (box.clientWidth === across) return;
     layout();
     draw(0);
   }).observe(box);
@@ -425,7 +521,11 @@ export function skillsView(root, theme) {
     i.big = i === kept.tool ? 1 : 0;
   }
   whileSeen(box, draw);
-  document.fonts?.ready.then(() => draw(0));
+  document.fonts?.ready.then(() => {
+    across = 0; // the names have their real widths now
+    layout();
+    draw(0);
+  });
   return {
     halo() {
       const r = canvas.getBoundingClientRect();

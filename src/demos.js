@@ -120,7 +120,7 @@ export const demo = {
   cms: {
     steps: ['Check', 'Route', 'Search', 'Draft', 'Fact check', 'Send'],
     hold: [2600, 2600, 2600, 3000, 2600, 0],
-    note: 'A recorded ticket from the public demo. The customer and order are made up.',
+    note: 'A recorded ticket. The customer and order are made up.',
     html: `<div class="ticket"><div class="letter"><b>Refund not received after return</b><p>I returned my AirPure 300 purifier (order #48213) on 21 November and the pickup was confirmed, but the ₹6,499 refund still hasn’t reached my card.</p><i class="scan"></i></div>
         <div class="went"><span>Returns</span><span class="track"><i style="width:76%"></i></span><b>76%</b><span>Billing</span><span class="track"><i class="second" style="width:24%"></i></span><b>24%</b></div>
         <ol class="cited">${cited.map(([t, s], i) => `<li style="--i:${i}"><sup>${i + 1}</sup>${t}, §${s}</li>`).join('')}</ol></div>
@@ -146,7 +146,7 @@ export const demo = {
   selectai: {
     steps: ['Question', 'Find the data', 'Write SQL', 'Ask first', 'Answer'],
     hold: [2300, 2700, 4200, 0, 0],
-    note: 'A recorded question to the public demo, on made-up data. The working system is internal.',
+    note: 'A recorded question, on made-up data. The live system is internal.',
     html: `<div class="agent"><p class="say">What was the average coil temperature at each mill, for coils produced in the last 7 days?</p>
         <ul class="belt" aria-label="The agent’s seven tools">${tools
           .map(
@@ -156,7 +156,7 @@ export const demo = {
                 .join('')}</li>`,
           )
           .join('')}</ul></div>
-      <div class="work"><div class="pane" data-on="0"><div class="idea">${bot('d5')}<p class="cap">Seven tools, and no script</p><p class="soft">The model decides which one to use next, from what the last one told it.</p></div></div>
+      <div class="work"><div class="pane" data-on="0"><div class="idea">${bot('d5')}<p class="cap">Seven tools, and no script</p><p class="soft">Claude decides which one to use next, from what the last one told it.</p></div></div>
         <div class="pane" data-on="1"><p class="cap">Three tables hold the answer</p><div class="schema"><svg aria-hidden="true"><path pathLength="1"/><path pathLength="1"/></svg>${tables.map(([t, cols]) => `<div class="tab"><b>${t}</b>${cols.map((x) => `<span>${x}</span>`).join('')}</div>`).join('')}</div></div>
         <div class="pane" data-on="2"><pre class="sql">${sql.map((l, i) => `<code style="--i:${i}">${paintSQL(l)}</code>`).join('')}</pre>${ticks(['Can only read', 'One query', 'Allowed tables', '155,524 rows, over the limit'], 3)}</div>
         <div class="pane" data-on="3"><p class="cap">It has stopped. Should it run?</p><div class="limit"><span class="track"><i></i><u></u></span><p><b>155,524 rows</b> to read. Your limit is 100,000.</p></div><p class="soft">The agent’s reason: “Temperature readings live in coil_events, the largest table, and must be joined to coils from the last 7 days.”</p>
@@ -226,7 +226,7 @@ export const demo = {
   hr: {
     steps: ['Follow-up', 'Rephrase', 'Search policy', 'Answer'],
     hold: [2000, 2600, 2400, 0],
-    note: 'An example conversation.',
+    note: 'An example conversation, not real HR data.',
     html: `<div class="talk"><p class="say">How many <s>casual leaves</s> do I get?</p><div class="said">${bot('d2')}<p>${lines(92, 64)}${source('Leave policy')}</p></div><p class="say">Can I carry <s>them</s> over?</p>
       <p class="as"><small>Read as</small>Can I carry <mark>unused casual leave</mark> over to next year?</p><div class="said last">${bot('d3')}<p>${lines(96, 88, 52)}${source('Leave policy, with the clause')}</p></div></div>
       <div class="sheet"><b>Leave policy</b>${lines(88, 96, 70)}<div class="clause">${lines(94, 90, 78)}</div>${lines(92, 84, 96, 58)}<i class="scan"></i></div>`,
@@ -234,7 +234,7 @@ export const demo = {
   portal: {
     steps: ['Question', 'Search', 'Rank', 'Write', 'Answer'],
     hold: [1500, 2100, 2300, 1700, 0],
-    note: 'Each dot is one of 5,000 documents. The question is an example.',
+    note: 'An illustration. Each dot stands for one of 5,000 documents.',
     html: `<canvas aria-hidden="true"></canvas><p class="find">${svg('search')}Which clause covers travel advances?</p><div class="hits">${['Policy', 'Policy', 'Manual', 'Report', 'Circular'].map((t, i) => `<p style="--i:${i}"><b>${t}</b><i style="width:${92 - i * 15}%"></i></p>`).join('')}</div>
       <div class="card">${bot('d4')}<p>${lines(96, 90, 94, 60)}<span class="tags">${source('Travel policy')}<span class="src">${svg('watch')}Under 4 seconds</span></span></p></div>`,
     mount(stage, q) {
@@ -337,7 +337,7 @@ export const demo = {
   shop: {
     steps: ['Question', 'Route', 'Look up', 'Combine', 'Answer'],
     hold: [1500, 1900, 3000, 1700, 0],
-    note: 'About one question in five needs the live web.',
+    note: 'An illustration. About one question in five needs the live web.',
     html: `<canvas aria-hidden="true"></canvas><p class="say">Is this good for a small kitchen?</p><p class="lane l0">Catalogue</p><p class="lane l1">Live web</p><div class="reply"><p>${lines(94, 70)}${source('From the catalogue')}</p></div>`,
     mount(stage, q) {
       const canvas = stage.querySelector('canvas'),
@@ -462,7 +462,7 @@ export const demo = {
 
 export const demoHTML = (id) => {
   const d = demo[id];
-  return `<div class="demo" data-demo="${id}" data-step="${d.steps.length - 1}"><div class="stage">${d.html}</div><div class="steps" role="group" aria-label="Steps of the demo"><button type="button" class="play" aria-label="Play from the start">${svg('play')}</button>${d.steps.map((s, i) => `<button type="button" data-i="${i}">${s}</button>`).join('')}</div><p class="note">${d.note}</p></div>`;
+  return `<div class="demo" data-demo="${id}" data-step="${d.steps.length - 1}"><p class="note"><b>Demo</b>${d.note}</p><div class="stage">${d.html}</div><div class="steps" role="group" aria-label="Steps of the demo"><button type="button" class="play" aria-label="Play from the start">${svg('play')}</button>${d.steps.map((s, i) => `<button type="button" data-i="${i}">${s}</button>`).join('')}</div></div>`;
 };
 
 export function mountDemos(root, q) {

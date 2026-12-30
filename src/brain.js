@@ -1,4 +1,4 @@
-// The small neural network in the opening. It really learns, and the background asks it for its colours.
+// A small neural network that really learns. The background asks it for its colours.
 import { Net, puzzles, seeded } from './net.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,7 +16,6 @@ const wash = (p, t, much = 1) => {
 
 export function brain(root, theme) {
   const canvas = root.querySelector('#net'),
-    told = root.querySelector('#told'),
     buttons = [...root.querySelectorAll('[data-puz]')],
     c = canvas.getContext('2d');
   const G = 76,
@@ -42,11 +41,6 @@ export function brain(root, theme) {
     rest = false,
     state = { right: 0, loss: 1 };
 
-  const say = () => {
-    told.textContent = rest
-      ? `Solved in ${net.steps} steps.`
-      : `Step ${net.steps}, ${Math.round(state.right * 100)}% right.`;
-  };
   const settled = () => state.right >= 0.995 && state.loss < 0.1;
   function start(name) {
     net = new Net([2, 6, 6, 1], 7);
@@ -55,7 +49,6 @@ export function brain(root, theme) {
     buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.puz === name));
     for (let i = 0; i < 46; i++) state = net.learn(points, 0.02); // enough to have an opinion before anyone looks
     if (calm.matches) finish();
-    say();
     draw();
     go();
   }
@@ -71,7 +64,6 @@ export function brain(root, theme) {
     if (++tick % 2) {
       state = net.learn(points, 0.02);
       if (settled() || net.steps > 2600) rest = true;
-      say();
       near.net ? draw() : think();
     }
     go();
@@ -252,7 +244,6 @@ export function brain(root, theme) {
     net.steps = 1;
     rest = false;
     if (calm.matches) finish();
-    say();
     draw();
     go();
   });

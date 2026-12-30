@@ -36,3 +36,14 @@ describe('asking the robot', () => {
     for (const p of passages) for (const id of [p.to].flat()) expect(there).toContain(id);
   });
 });
+
+describe('Accenture', () => {
+  it('was dashboards and analytics, and never comes up for machine learning', () => {
+    for (const q of ['machine learning experience', 'do you know deep learning', 'can you do data science']) {
+      const { text, to } = search(q).hits[0];
+      expect(text).not.toMatch(/Accenture/);
+      expect([to].flat()).not.toContain('accenture');
+    }
+    expect(search('what did you do at accenture').hits[0].text).toMatch(/Power BI|Analyst|business/);
+  });
+});

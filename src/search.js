@@ -154,9 +154,9 @@ export const questions = [
   {
     q: 'Can you do data science?',
     chip: 'Data science',
-    a: 'It is my job: I am a Data Scientist at AM/NS India, with a Postgraduate Diploma in Data Science from IIIT Bangalore. Before that I explored datasets of over 1M records and built dashboards at Accenture.',
+    a: 'It is my job: I am a Data Scientist at AM/NS India, with a Postgraduate Diploma in Data Science from IIIT Bangalore. Before that, at Primal Infosys, I explored datasets of over 1M records and built the models on top of them.',
     also: 'data scientist analysis analytics',
-    from: ['amns', 'education', 'primal', 'accenture'],
+    from: ['amns', 'education', 'primal'],
   },
   {
     q: 'How do you know the answers are right?',
@@ -177,13 +177,13 @@ export const questions = [
     chip: 'On-prem',
     a: 'At AM/NS India, language models run on Ollama inside the company network, so sensitive documents never leave it, and p95 response stays under five seconds.',
     also: 'private secure local on premise',
-    from: ['amns'],
+    from: ['amns', 'hr', 'portal'],
   },
 ];
 const more = [
   {
     q: 'How many years of experience do you have?',
-    a: 'Over five. I am a Data Scientist at AM/NS India since May 2024. Before that I was an ML Engineer at Primal Infosys and an Application Development Analyst at Accenture.',
+    a: 'Over five. I am a Data Scientist at AM/NS India since May 2024. Before that I was an ML Engineer at Primal Infosys, and earlier an Application Development Analyst at Accenture, building Power BI dashboards.',
     also: 'years long career background seniority',
     from: ['amns', 'primal', 'accenture'],
   },

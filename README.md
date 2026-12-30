@@ -2,7 +2,7 @@
 
 A single-page portfolio for an AI Engineer, ML Engineer and Data Scientist: https://abhimanyu9539.github.io/portfolio/
 
-A robot answers questions about the work, five projects play as small demos, and a neural network learns while you watch. It is plain JavaScript built with Vite. The only runtime libraries are three.js, for the robot, and the Instrument Sans font. Nothing is loaded from another server.
+A robot answers questions about the work, and each of the five projects has a small demo. It is plain JavaScript built with Vite. The only runtime libraries are three.js, for the robot, and the Instrument Sans font. Nothing is loaded from another server.
 
 ## Running it
 
@@ -40,7 +40,7 @@ Put the PDF at `public/resume.pdf` and set `resume: 'resume.pdf'` in `src/data.j
 | `src/ask.js`, `src/search.js` | The question box. BM25 search over the page's own text, in the browser. Nothing is generated |
 | `src/robot.js`, `src/flat.js` | The 3D robot, and the flat drawing that stands in until it loads or where 3D cannot run |
 | `src/tokens.js` | The background tokens that orbit the pointer |
-| `src/net.js`, `src/brain.js` | A small neural network written by hand, and the section where it learns |
+| `src/net.js`, `src/brain.js` | A small neural network written by hand. It learns live and picks the background's colours |
 | `src/demos.js` | The step-by-step demo in each project |
 | `src/diagrams.js` | The architecture diagrams under the demos, from `src/assets/` |
 | `src/work.js` | The experience road and its moving pictures |
@@ -48,7 +48,7 @@ Put the PDF at `public/resume.pdf` and set `resume: 'resume.pdf'` in `src/data.j
 | `src/ticker.js` | One clock for every moving picture. Only what is on screen is drawn |
 | `src/logos.js`, `src/glyphs.js` | Tool logos from Simple Icons (CC0), and the line icons |
 
-The Resolvr and Select AI demos show recorded runs of their public demo projects, on made-up data.
+The Resolvr and Select AI demos show recorded runs of their public demo projects, on made-up data. The others are illustrations. Nothing comes from production servers.
 
 ## Light, dark and reduced motion
 

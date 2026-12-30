@@ -24,7 +24,7 @@ const diagrams = {
     src: portal,
     size: [1551, 771],
     of: 'Enterprise document portal',
-    say: 'The web app, the FastAPI service, the AWS set-up and the release pipeline.',
+    say: 'The public demo: the web app, the FastAPI service, the AWS set-up and the release pipeline.',
     alt: 'A web app talks to a FastAPI backend with LangChain and a FAISS vector store. It runs in containers on AWS behind a load balancer, calls outside language models, and is released through GitHub Actions.',
   },
   shop: {

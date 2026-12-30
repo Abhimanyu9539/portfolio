@@ -98,6 +98,8 @@ export const projects = [
     before: 100,
     after: 35,
     text: 'One plain-language search over more than 5,000 company documents. Chunking and ranking are tuned per document type, every answer cites its source, and most come back in under four seconds.',
+    proof:
+      'The live system runs its language models on-prem with Ollama. Only the public demo uses OpenRouter.',
     also: 'search rank by type write answer source',
     tech: ['LangGraph', 'LangChain', 'Ollama', 'OpenRouter', 'FAISS', 'NeMo Guardrails', 'FastAPI', 'Docker'],
     github: 'https://github.com/Abhimanyu9539/Document_portal',
@@ -160,10 +162,11 @@ export const jobs = [
     place: 'Pune',
     when: 'Jun 2023 to May 2024',
     points: [
-      'Built machine learning and deep learning models end to end, from data preparation to monitoring, including recommendation models.',
-      'Explored datasets of over 1M records to find the patterns and features that went into them.',
-      'Built the pipelines for cleaning, scaling and feature engineering.',
-      'Benchmarked regression and neural network models, then tuned them with cross-validation and hyperparameter search to 95% accuracy.',
+      'Designed and built machine learning and deep learning models end to end, from data preparation to monitoring.',
+      'Explored datasets of 1M+ records to find the patterns and features that went into the models.',
+      'Built pipelines for data cleaning, feature scaling and feature engineering.',
+      'Trained and benchmarked regression and neural network models.',
+      'Tuned models with cross-validation and hyperparameter search, reaching 95% accuracy.',
     ],
     tech: ['Python', 'PyTorch', 'TensorFlow', 'Pandas', 'NumPy', 'FastAPI', 'AWS'],
   },
@@ -174,8 +177,8 @@ export const jobs = [
     place: 'Pune',
     when: 'Jun 2017 to Jan 2020',
     points: [
-      'Built interactive Power BI dashboards for enterprise stakeholders.',
-      'Worked with business teams to gather requirements and turn them into analytics people used.',
+      'Created interactive dashboards using Power BI for business intelligence and data visualization.',
+      'Collaborated with business stakeholders to gather requirements and deliver analytics solutions.',
     ],
     tech: ['Power BI', 'SQL', 'Excel'],
   },
@@ -193,7 +196,7 @@ export const highlights = {
   ],
   accenture: [['2½ years', 'of dashboards and analytics']],
 };
-export const shipped = { amns: ['hr', 'portal'] };
+export const shipped = { amns: ['cms', 'selectai', 'hr', 'portal'] };
 
 export const skills = [
   {
@@ -327,7 +330,7 @@ export const facts = {
   Claude: ['Anthropic’s family of language models.', 'The language model behind Select AI.'],
   OpenRouter: [
     'One service that reaches many hosted language models.',
-    'A model provider for the document portal and the product assistant.',
+    'A model provider for the product assistant, and for the public demo of the document portal.',
   ],
   Ollama: [
     'Runs language models on your own machines.',

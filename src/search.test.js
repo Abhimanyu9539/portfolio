@@ -14,6 +14,7 @@ describe('asking the robot', () => {
     ['what runs locally', /Ollama/],
     ['tell me about select ai', /SQL/],
     ['resolvr', /complaint/],
+    ['does the document portal use openrouter', /Only the public demo uses OpenRouter/],
     ['cms project', /complaint|department/],
     ['how many years of experience', /Over five/],
     ['where did you study', /Diploma|B\.Tech/],

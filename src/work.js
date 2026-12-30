@@ -49,7 +49,7 @@ const pictures = {
     const s = clamp(Math.min(w / 480, h / 340), 0.62, 1.15),
       x0 = 12,
       y0 = 12,
-      x1 = w * 0.83,
+      x1 = Math.min(w * 0.83, w - 80),
       y1 = h - 12,
       cx = mix(x0, x1, 0.5),
       cy = h * 0.55;
@@ -66,7 +66,7 @@ const pictures = {
       ['docs', 'Documents', 0.17, 0.78],
       ['base', 'Vectors', 0.83, 0.55],
     ].forEach(([g, name, a, b], i) => {
-      const x = mix(x0, x1, a),
+      const x = Math.min(x1 - 34, Math.max(x0 + 48, mix(x0, x1, a))),
         y = b * h,
         f = curve(x, y, cx, cy);
       trace(c, f);
@@ -106,7 +106,7 @@ const pictures = {
       k = e < 0.42 ? ease(e / 0.42) : 1 - ease((e - 0.42) / 0.4),
       bx = mix(cx + 40 * s, wx - 21, k),
       hit = clamp(1 - Math.abs(e - 0.42) * 12),
-      ox = w * 0.925; // a message heads for the outside, and bounces back
+      ox = Math.min(w * 0.925, w - 30); // a message heads for the outside, and bounces back
     c.setLineDash([3, 8]);
     c.beginPath();
     c.moveTo(wx + 18, wy);

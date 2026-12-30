@@ -214,7 +214,18 @@ try {
   bot = await robot($('#robot'), theme, net.face);
   bot.paintWith(theme);
   body.classList.add('bot-on');
+  if (scrollY < innerHeight * 0.6) bot.greet();
   end.ready();
+  // It reads along while someone types, and laughs when poked.
+  const box = $('#q');
+  box.addEventListener('input', () => {
+    const r = box.getBoundingClientRect();
+    bot.read(r.left + Math.min(r.width - 20, 24 + box.value.length * 8), r.top + r.height / 2);
+  });
+  $('.bot').addEventListener('click', (e) => {
+    bot.giggle();
+    field.burst(e.clientX, e.clientY);
+  });
 } catch (e) {
   console.warn('The robot could not start.', e);
   body.classList.add('no-bot');

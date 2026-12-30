@@ -15,7 +15,7 @@ const act = [
 const ways = {
   tel: ['call', 'Good choice. One call and you’re talking.', 'Ringing!'],
   mailto: ['mail', 'Write a few lines and I’ll carry them over.', 'And off it goes!'],
-  linkedin: ['open', 'Let’s connect!', 'See you there!'],
+  linkedin: ['shake', 'Let’s connect! Shake on it?', 'Pleasure to meet you!'],
   github: ['code', 'Curious? Have a look at the code.', 'Enjoy the code!'],
 };
 const claps = ['High five!', 'Yes! One more!', 'Okay, now pick one of those links.'];
